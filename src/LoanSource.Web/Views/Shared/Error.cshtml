@@ -1,12 +1,13 @@
 @model ErrorViewModel
 @{
-    ViewData["Title"] = "Error";
+    ViewData["Title"] = "Something went wrong";
 }
 
-<h1>Something went wrong</h1>
-<p>An error occurred while processing your request.</p>
+<section class="card error-page">
+    <p>An error occurred while processing your request.</p>
 
-@if (Model.ShowRequestId)
-{
-    <p>Request ID: <code>@Model.RequestId</code></p>
-}
+    @if (Model.ShowRequestId)
+    {
+        <p>Request ID: <code>@Model.RequestId</code></p>
+    }
+</section>

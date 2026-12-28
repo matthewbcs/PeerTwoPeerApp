@@ -1,0 +1,42 @@
+@{
+    var items = new (string Controller, string Title, string Icon)[]
+    {
+        ("Home", "Dashboard", "home"),
+        ("Borrowers", "Borrowers", "users"),
+        ("Investors", "Investors", "user"),
+        ("LoanRequests", "Loan Requests", "document"),
+        ("Offers", "Offers", "tag"),
+        ("Repayments", "Repayments", "calendar"),
+        ("Admin", "Admin", "settings"),
+    };
+
+    bool IsCurrent(string controller) =>
+        string.Equals(ViewContext.RouteData.Values["controller"] as string, controller, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(ViewContext.RouteData.Values["action"] as string, "Index", StringComparison.OrdinalIgnoreCase);
+}
+
+<aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <div class="sidebar__header">
+        <a class="brand" asp-controller="Home" asp-action="Index" aria-label="LoanSource home">
+            <svg class="brand__mark" aria-hidden="true" focusable="false"><use href="@Url.Content("~/img/icons.svg")#logo"></use></svg>
+            <span>LoanSource</span>
+        </a>
+        <button class="icon-button sidebar__close" type="button" id="sidebar-close" aria-label="Close menu">
+            <partial name="_Icon" model='"close"' />
+        </button>
+    </div>
+    <nav aria-label="Primary">
+        <ul class="nav">
+            @foreach (var item in items)
+            {
+                <li>
+                    <a class="nav__link" asp-controller="@item.Controller" asp-action="Index" aria-current="@(IsCurrent(item.Controller) ? "page" : null)">
+                        <partial name="_Icon" model="item.Icon" />
+                        <span>@item.Title</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </nav>
+    <p class="sidebar__note">Development preview. There is no sign-in yet, so every page is open.</p>
+</aside>

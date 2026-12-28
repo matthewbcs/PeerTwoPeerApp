@@ -1,14 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - LoanSource</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script>document.documentElement.classList.add("js");</script>
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
 </head>
 <body>
-    <main>
-        @RenderBody()
-    </main>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div class="shell">
+        <partial name="_Sidebar" />
+        <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+        <div class="shell__body" id="shell-body">
+            <partial name="_TopBar" />
+            <main id="main" tabindex="-1">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
 </body>
 </html>

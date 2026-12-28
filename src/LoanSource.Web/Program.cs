@@ -27,6 +27,13 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
+// The dashboard is the home page. This keeps /Dashboard working as well; it comes after the
+// default route so that generated links use "/".
+app.MapControllerRoute(
+    name: "dashboard",
+    pattern: "Dashboard",
+    defaults: new { controller = "Home", action = "Index" });
+
 app.Run();
 
 // Makes the startup class visible to the tests, which start the real application.

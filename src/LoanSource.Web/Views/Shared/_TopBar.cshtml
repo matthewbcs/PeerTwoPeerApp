@@ -1,0 +1,39 @@
+@{
+    var isDashboard = Equals(ViewData["Title"], "Dashboard");
+}
+
+<header class="topbar">
+    <button class="icon-button topbar__menu" type="button" id="sidebar-open" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+        <partial name="_Icon" model='"menu"' />
+    </button>
+
+    <div class="topbar__title">
+        @if (!isDashboard)
+        {
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <ol>
+                    <li><a asp-controller="Home" asp-action="Index">Dashboard</a></li>
+                    <li><span>@ViewData["Title"]</span></li>
+                </ol>
+            </nav>
+        }
+        <h1>@ViewData["Title"]</h1>
+    </div>
+
+    <div class="search">
+        <partial name="_Icon" model='"search"' />
+        <input type="search" disabled aria-label="Search (not available yet)" placeholder="Search is not available yet" />
+    </div>
+
+    <details class="user-menu" id="user-menu">
+        <summary>
+            <span class="avatar"><partial name="_Icon" model='"user"' /></span>
+            <span class="user-menu__name">Guest</span>
+            <partial name="_Icon" model='"chevron"' />
+        </summary>
+        <div class="user-menu__panel">
+            <strong>No one is signed in</strong>
+            <p>Accounts and profiles are not implemented yet.</p>
+        </div>
+    </details>
+</header>

@@ -1,8 +1,203 @@
+@using System.Globalization
 @model SystemInfo
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = "Dashboard";
+
+    // Every figure on this page is made up. Replace it section by section as real features arrive.
+    var ukCulture = CultureInfo.GetCultureInfo("en-GB");
+
+    var summaries = new (string Label, string Value, string Icon, int Change)[]
+    {
+        ("Active Loans", "142", "layers", 8),
+        ("Total Lent", "£487,250", "pound", 12),
+        ("Outstanding", "£368,400", "pie", 6),
+        ("Repayments Due", "£28,960", "calendar", -3),
+    };
+
+    var activity = new (string Date, string Icon, string Activity, string RelatedTo, string Amount, string Status, string Tone)[]
+    {
+        ("28 Dec 2026", "check", "Repayment received", "Loan #LS-1042", "£350.00", "Completed", "success"),
+        ("28 Dec 2026", "tag", "Offer accepted", "Request #LS-2281", "£2,000.00", "Accepted", "success"),
+        ("27 Dec 2026", "coins", "Loan funded", "Loan #LS-1041", "£2,500.00", "Funded", "info"),
+        ("27 Dec 2026", "document", "New loan request", "Request #LS-2280", "£1,500.00", "Open", "neutral"),
+        ("26 Dec 2026", "swap", "Investment purchased", "Loan #LS-1039", "£1,200.00", "Completed", "success"),
+    };
+
+    var portfolio = new (string Label, int Percent, string Amount, string Series)[]
+    {
+        ("Current", 76, "£370,310", "1"),
+        ("1–30 Days", 12, "£58,470", "2"),
+        ("31–60 Days", 7, "£34,150", "3"),
+        ("60+ Days", 5, "£24,320", "4"),
+    };
+
+    const int volumeMax = 600;
+    var volume = new (string Month, int Thousands)[]
+    {
+        ("Jul 2026", 280), ("Aug 2026", 310), ("Sep 2026", 340), ("Oct 2026", 385), ("Nov 2026", 440), ("Dec 2026", 487),
+    };
+
+    var requests = new (string Reference, string Purpose, string Amount, string Status, string Tone)[]
+    {
+        ("LS-2281", "Home improvements", "£2,000.00", "Open", "info"),
+        ("LS-2280", "Car repair", "£1,500.00", "Open", "info"),
+        ("LS-2279", "Debt consolidation", "£3,000.00", "Under Review", "warning"),
+    };
 }
 
-<h1>LoanSource</h1>
-<p>The application is running. This is a placeholder page.</p>
-<p>Server time: @Model.ServerTimeUtc.ToString("yyyy-MM-dd HH:mm:ss") UTC</p>
+<div class="page-intro">
+    <div>
+        <h2>Welcome to LoanSource</h2>
+        <p>This is a preview of the dashboard.</p>
+    </div>
+    <p class="page-intro__date">
+        <partial name="_Icon" model='"calendar"' />
+        <time datetime="@Model.ServerTimeUtc.ToString("yyyy-MM-dd")">@Model.ServerTimeUtc.ToString("ddd, d MMM yyyy", ukCulture)</time>
+    </p>
+</div>
+
+<p class="notice" role="note">
+    <strong>Sample data.</strong> Everything marked “Sample” is made up to show the design. No real loans, people or payments exist.
+</p>
+
+<section aria-label="Summary">
+    <ul class="stats">
+        @foreach (var item in summaries)
+        {
+            <li class="card stat @(item.Change < 0 ? "stat--down" : null)" data-sample>
+                <span class="icon-tile"><partial name="_Icon" model="item.Icon" /></span>
+                <div>
+                    <h3>@item.Label <span class="tag">Sample</span></h3>
+                    <p class="stat__value">@item.Value</p>
+                    <p class="stat__change">
+                        <partial name="_Icon" model='item.Change < 0 ? "arrow-down" : "arrow-up"' />
+                        <strong>@(item.Change < 0 ? "−" : "+")@Math.Abs(item.Change)%</strong> from last month
+                    </p>
+                </div>
+            </li>
+        }
+    </ul>
+</section>
+
+<div class="dashboard-grid">
+    <div class="dashboard-grid__column">
+        <section class="card panel" aria-labelledby="activity-heading" data-sample>
+            <div class="panel__header">
+                <h2 id="activity-heading">Recent Activity <span class="tag">Sample</span></h2>
+            </div>
+            <div class="table-scroll" role="region" aria-label="Recent activity table" tabindex="0">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Activity</th>
+                            <th scope="col">Related To</th>
+                            <th scope="col" class="numeric">Amount</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in activity)
+                        {
+                            <tr>
+                                <td>@row.Date</td>
+                                <td><span class="activity"><partial name="_Icon" model="row.Icon" /> @row.Activity</span></td>
+                                <td>@row.RelatedTo</td>
+                                <td class="numeric">@row.Amount</td>
+                                <td><span class="status status--@row.Tone">@row.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card panel" aria-labelledby="volume-heading" data-sample>
+            <div class="panel__header">
+                <h2 id="volume-heading">Lending Volume <span class="tag">Sample</span></h2>
+                <span class="panel__meta">Last 6 months</span>
+            </div>
+            <div class="bar-chart" role="img" aria-label="Sample lending volume: @string.Join(", ", volume.Select(v => $"{v.Month} £{v.Thousands}k"))">
+                <div class="bar-chart__plot">
+                    @for (var tick = 0; tick <= volumeMax; tick += 100)
+                    {
+                        <span class="bar-chart__tick" style="bottom: @(tick * 100 / volumeMax)%"><span>£@(tick)@(tick > 0 ? "k" : null)</span></span>
+                    }
+                    @foreach (var bar in volume)
+                    {
+                        <span class="bar-chart__bar" style="height: @(bar.Thousands * 100 / volumeMax)%"></span>
+                    }
+                </div>
+                <div class="bar-chart__labels">
+                    @foreach (var bar in volume)
+                    {
+                        <span>@bar.Month</span>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <section class="card panel" aria-labelledby="notifications-heading">
+            <div class="panel__header">
+                <h2 id="notifications-heading">Notifications</h2>
+            </div>
+            <div class="empty-state">
+                <span class="icon-tile"><partial name="_Icon" model='"bell"' /></span>
+                <p>No notifications. They will appear here once this feature is built.</p>
+            </div>
+        </section>
+    </div>
+
+    <div class="dashboard-grid__column">
+        <section class="card panel" aria-labelledby="portfolio-heading" data-sample>
+            <div class="panel__header">
+                <h2 id="portfolio-heading">Portfolio Overview <span class="tag">Sample</span></h2>
+            </div>
+            <div class="portfolio">
+                <div class="donut">
+                    <svg viewBox="0 0 42 42" aria-hidden="true" focusable="false">
+                        @{ var offset = 0; }
+                        @foreach (var slice in portfolio)
+                        {
+                            <circle class="series-@slice.Series" cx="21" cy="21" r="17" pathLength="100"
+                                    stroke-dasharray="@(slice.Percent - 0.6m) 100" stroke-dashoffset="-@offset"></circle>
+                            offset += slice.Percent;
+                        }
+                    </svg>
+                    <p><strong>£487,250</strong> Total Lent</p>
+                </div>
+                <ul class="legend">
+                    @foreach (var slice in portfolio)
+                    {
+                        <li>
+                            <span class="legend__swatch series-@slice.Series"></span>
+                            <span>@slice.Label</span>
+                            <strong>@slice.Percent%</strong>
+                            <span class="numeric">@slice.Amount</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+
+        <section class="card panel" aria-labelledby="requests-heading" data-sample>
+            <div class="panel__header">
+                <h2 id="requests-heading">Loan Requests <span class="tag">Sample</span></h2>
+                <a class="panel__link" asp-controller="LoanRequests" asp-action="Index" aria-label="View all loan requests">View all <partial name="_Icon" model='"arrow-right"' /></a>
+            </div>
+            <ul class="request-list">
+                @foreach (var request in requests)
+                {
+                    <li>
+                        <partial name="_Icon" model='"document"' />
+                        <div><strong>@request.Reference</strong><span>@request.Purpose</span></div>
+                        <strong class="numeric">@request.Amount</strong>
+                        <span class="status status--@request.Tone">@request.Status</span>
+                    </li>
+                }
+            </ul>
+        </section>
+    </div>
+</div>
+
+<p class="system-info">Server time: @Model.ServerTimeUtc.ToString("yyyy-MM-dd HH:mm:ss") UTC</p>
