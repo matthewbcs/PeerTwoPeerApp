@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\LoanSource.Application\LoanSource.Application.csproj" />
+    <ProjectReference Include="..\LoanSource.Infrastructure\LoanSource.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
