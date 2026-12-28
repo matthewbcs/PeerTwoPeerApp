@@ -1,14 +1,15 @@
 using System.Diagnostics;
+using LoanSource.Application.SystemInformation;
 using LoanSource.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LoanSource.Web.Controllers;
 
-public class HomeController : Controller
+public class HomeController(ISystemInfoService systemInfoService) : Controller
 {
     public IActionResult Index()
     {
-        return View();
+        return View(systemInfoService.GetSystemInfo());
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

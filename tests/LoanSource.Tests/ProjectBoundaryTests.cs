@@ -1,0 +1,24 @@
+using System.Reflection;
+
+namespace LoanSource.Tests;
+
+/// <summary>
+/// Dependencies point inwards: Web -> Infrastructure -> Application -> Domain.
+/// Web may also use Application directly.
+/// </summary>
+public class ProjectBoundaryTests
+{
+    [Theory]
+    [InlineData("LoanSource.Domain")]
+    [InlineData("LoanSource.Application", "LoanSource.Domain")]
+    [InlineData("LoanSource.Infrastructure", "LoanSource.Application", "LoanSource.Domain")]
+    public void Project_OnlyUsesAllowedProjects(string project, params string[] allowed)
+    {
+        var used = Assembly.Load(project)
+            .GetReferencedAssemblies()
+            .Select(reference => reference.Name!)
+            .Where(name => name.StartsWith("LoanSource."));
+
+        Assert.Empty(used.Except(allowed));
+    }
+}

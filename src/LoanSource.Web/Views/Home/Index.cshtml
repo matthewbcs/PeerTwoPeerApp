@@ -1,6 +1,8 @@
+@model SystemInfo
 @{
     ViewData["Title"] = "Home";
 }
 
 <h1>LoanSource</h1>
 <p>The application is running. This is a placeholder page.</p>
+<p>Server time: @Model.ServerTimeUtc.ToString("yyyy-MM-dd HH:mm:ss") UTC</p>
