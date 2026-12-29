@@ -12,9 +12,9 @@ and no page uses the database yet.
 - Optional: Visual Studio 2026 (version 18.0 or later), with the **ASP.NET and web development** workload.
   Visual Studio 2022 does not support .NET 10.
 
-- Optional for now: SQL Server Express 2025, with the default instance name `SQLEXPRESS`. The application is
-  set up to connect to it with your Windows account. See
-  [Database connection](Docs/Configuration.md#database-connection) to use another instance.
+- Optional for now: SQL Server Express 2025, installed as the default instance. The application is set up to
+  connect to it with your Windows account. See
+  [Database connection](Docs/Configuration.md#database-connection) to use a named instance.
 
 You do not need SQL Server running, a password or an API key to run the application or its tests.
 

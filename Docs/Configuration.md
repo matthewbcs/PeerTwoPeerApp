@@ -45,18 +45,19 @@ The key is `ConnectionStrings:DefaultConnection` in every environment. Only the 
 
 ### On your machine
 
-`appsettings.Development.json` points to a local SQL Server Express instance and signs in with your
+`appsettings.Development.json` points to the default SQL Server instance on your machine and signs in with your
 Windows account, so there is no password in it:
 
 ```
-Server=localhost\SQLEXPRESS;Database=LoanSource;Integrated Security=True;Encrypt=True;TrustServerCertificate=True
+Server=.;Database=LoanSource;Integrated Security=True;Encrypt=True;TrustServerCertificate=True
 ```
 
-`SQLEXPRESS` is the default Express instance name. If yours is different, or you need a SQL Server login,
-do not edit that file. Override the value in User Secrets:
+The dot means the default instance, which Windows Services lists as `SQL Server (MSSQLSERVER)`. SQL Server
+Express is often installed as a named instance instead, listed as `SQL Server (SQLEXPRESS)`. For a named
+instance or a SQL Server login, do not edit that file. Override the value in User Secrets:
 
 ```
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost\OTHERNAME;Database=LoanSource;Integrated Security=True;Encrypt=True;TrustServerCertificate=True" --project src/LoanSource.Web
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=.\SQLEXPRESS;Database=LoanSource;Integrated Security=True;Encrypt=True;TrustServerCertificate=True" --project src/LoanSource.Web
 ```
 
 `TrustServerCertificate=True` accepts the self-signed certificate that a local SQL Server uses. Do not use
