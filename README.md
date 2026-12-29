@@ -1,15 +1,16 @@
 # LoanSource
 
-LoanSource is an ASP.NET Core MVC application on .NET 8. So far it contains the application foundation:
+LoanSource is an ASP.NET Core MVC application on .NET 10. So far it contains the application foundation:
 the page layout, settings, logging, error handling and a health check. The dashboard shows sample data,
 and the application does not use a database yet.
 
 ## What you need
 
 - [Git](https://git-scm.com/downloads)
-- The [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0). `dotnet --list-sdks` should list
-  a version that starts with `8.0`.
-- Optional: Visual Studio 2022 version 17.8 or later, with the **ASP.NET and web development** workload
+- The [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). `dotnet --list-sdks` should list
+  a version that starts with `10.0`.
+- Optional: Visual Studio 2026 (version 18.0 or later), with the **ASP.NET and web development** workload.
+  Visual Studio 2022 does not support .NET 10.
 
 You do not need SQL Server, a password or an API key to run the application or its tests.
 
