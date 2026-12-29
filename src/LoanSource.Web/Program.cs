@@ -1,6 +1,7 @@
 using LoanSource.Application;
 using LoanSource.Infrastructure;
 using LoanSource.Web.Configuration;
+using LoanSource.Web.Controllers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,9 +19,11 @@ builder.Services.AddOptions<ApplicationOptions>()
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+// In Development, ASP.NET Core adds its detailed exception page by itself. Everywhere else, unhandled
+// exceptions are logged and the user gets the friendly error page.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler(ErrorController.Path);
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }

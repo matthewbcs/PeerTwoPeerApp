@@ -435,7 +435,6 @@ main > * {
 }
 
 .error-page {
-    padding: var(--space-5);
     overflow-wrap: anywhere;
 }
 

@@ -3,11 +3,9 @@
     ViewData["Title"] = "Something went wrong";
 }
 
-<section class="card error-page">
-    <p>An error occurred while processing your request.</p>
-
-    @if (Model.ShowRequestId)
-    {
-        <p>Request ID: <code>@Model.RequestId</code></p>
-    }
+<section class="card empty-state empty-state--page error-page">
+    <h2>Sorry, we could not complete your request</h2>
+    <p>The problem has been recorded. Please try again in a few minutes.</p>
+    <p>If you contact us about this, quote reference <code>@Model.Reference</code></p>
+    <a class="button" asp-controller="Home" asp-action="Index">Back to dashboard</a>
 </section>

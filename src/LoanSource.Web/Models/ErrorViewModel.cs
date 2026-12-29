@@ -1,8 +1,5 @@
 namespace LoanSource.Web.Models;
 
-public class ErrorViewModel
-{
-    public string? RequestId { get; set; }
-
-    public bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
-}
+/// <summary>Content for the friendly error page. Never add exception details here.</summary>
+/// <param name="Reference">Identifies the matching log entry.</param>
+public record ErrorViewModel(string Reference);

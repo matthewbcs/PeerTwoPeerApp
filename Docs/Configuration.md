@@ -33,6 +33,7 @@ The environment comes from `ASPNETCORE_ENVIRONMENT`. Visual Studio sets it to `D
 | --- | --- | --- |
 | `Application:Name` | Yes | Product name in page titles, the sidebar and the dashboard welcome |
 | `Logging:LogLevel:*` | No | How much is logged for each category |
+| `Logging:Console:*` | No | How console log entries are written. See [Logging and errors](Logging.md) |
 | `AllowedHosts` | No | Host names the application answers to. Replace `*` with the real host name when deploying |
 
 The application does not need any secrets yet.
