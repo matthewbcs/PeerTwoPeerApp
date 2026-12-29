@@ -9,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure();
 builder.Services.AddControllersWithViews();
+builder.Services.AddHealthChecks();
 
 // Bind settings to typed options. ValidateOnStart stops the application from starting with invalid settings.
 builder.Services.AddOptions<ApplicationOptions>()
@@ -43,6 +44,9 @@ app.MapControllerRoute(
     name: "dashboard",
     pattern: "Dashboard",
     defaults: new { controller = "Home", action = "Index" });
+
+// Returns only the overall status, so it is safe to call without signing in. See Docs/HealthChecks.md.
+app.MapHealthChecks("/health");
 
 app.Run();
 
