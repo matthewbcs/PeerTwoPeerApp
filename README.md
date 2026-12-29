@@ -1,0 +1,105 @@
+# LoanSource
+
+LoanSource is an ASP.NET Core MVC application on .NET 8. So far it contains the application foundation:
+the page layout, settings, logging, error handling and a health check. The dashboard shows sample data,
+and the application does not use a database yet.
+
+## What you need
+
+- [Git](https://git-scm.com/downloads)
+- The [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0). `dotnet --list-sdks` should list
+  a version that starts with `8.0`.
+- Optional: Visual Studio 2022 version 17.8 or later, with the **ASP.NET and web development** workload
+
+You do not need SQL Server, a password or an API key to run the application or its tests.
+
+## Get the code
+
+```
+git clone https://github.com/matthewbcs/PeerTwoPeerApp.git
+cd PeerTwoPeerApp
+```
+
+## Run it in Visual Studio
+
+1. Open `LoanSource.sln`. Visual Studio restores the packages.
+2. Right-click the **LoanSource.Web** project and choose **Set as Startup Project**.
+3. Choose the **https** profile next to the Start button and press **F5**. If Visual Studio asks to trust
+   the development certificate, choose **Yes**.
+
+To run the tests, open **Test > Test Explorer** and choose **Run All Tests**.
+
+## Run it from the command line
+
+Run these from the folder that contains `LoanSource.sln`:
+
+```
+dotnet restore
+dotnet build
+dotnet test
+dotnet run --project src/LoanSource.Web --launch-profile https
+```
+
+Then open <https://localhost:7056>. Press **Ctrl+C** in the terminal to stop the application.
+
+If the browser warns about the certificate, run `dotnet dev-certs https --trust` once and restart the
+browser. To run without HTTPS, use `--launch-profile http` and open <http://localhost:5215>.
+
+To check that the application is running, open <https://localhost:7056/health>. It answers `Healthy`.
+
+## Settings and secrets
+
+The application runs with the settings in the repository, and needs no secrets yet. When you do need
+one, keep it in .NET User Secrets, which are stored outside the repository:
+
+```
+dotnet user-secrets set "Section:Key" "value" --project src/LoanSource.Web
+```
+
+Never put a secret in an `appsettings` file.
+[Settings and secrets](Docs/Configuration.md) lists every setting and explains which value wins.
+
+## Tests
+
+The tests use [xUnit](https://xunit.net). Most of them start the real application in memory and send
+requests to it, so they need no running site or browser.
+
+| Test class | Checks |
+| --- | --- |
+| `AppShellTests` | Every page loads with the shared layout, and every link works |
+| `ConfigurationTests` | Settings are read and overridden correctly, and a missing name stops startup |
+| `DependencyInjectionTests` | The services are registered in the real application |
+| `ErrorHandlingTests` | Errors are logged once, and users never see exception details |
+| `HealthCheckTests` | `/health` reports healthy and unhealthy correctly |
+| `HomeControllerTests` | The dashboard controller passes its data to the view |
+| `ProjectBoundaryTests` | Each project only uses the projects it is allowed to |
+
+To run one class:
+
+```
+dotnet test --filter AppShellTests
+```
+
+Some tests print errors on purpose, so go by the summary at the end. If tests fail because the product
+name is not `LoanSource`, remove `Application:Name` from your User Secrets. The tests read them too.
+
+## Projects
+
+| Project | Contains |
+| --- | --- |
+| `src/LoanSource.Web` | Controllers, views, settings and startup |
+| `src/LoanSource.Infrastructure` | Code that reaches outside the application, such as the system clock |
+| `src/LoanSource.Application` | Use cases and application services |
+| `src/LoanSource.Domain` | Business entities and rules. Empty for now |
+| `tests/LoanSource.Tests` | All automated tests |
+
+Dependencies point inwards: Web, then Infrastructure, then Application, then Domain. Web may also use
+Application directly.
+
+## More documentation
+
+- [Settings and secrets](Docs/Configuration.md)
+- [Logging and errors](Docs/Logging.md)
+- [Health checks](Docs/HealthChecks.md)
+- [Build brief](Docs/LoanSource_Claude_Code_Build_Brief.docx)
+- [SQL Server schema](Docs/LoanSource_SQL_Server_Schema.sql)
