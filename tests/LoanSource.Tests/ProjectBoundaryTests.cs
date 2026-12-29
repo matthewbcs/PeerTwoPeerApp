@@ -21,4 +21,15 @@ public class ProjectBoundaryTests
 
         Assert.Empty(used.Except(allowed));
     }
+
+    [Theory]
+    [InlineData("LoanSource.Domain")]
+    [InlineData("LoanSource.Application")]
+    [InlineData("LoanSource.Web")]
+    public void OnlyInfrastructure_UsesEntityFramework(string project)
+    {
+        var used = Assembly.Load(project).GetReferencedAssemblies().Select(reference => reference.Name!);
+
+        Assert.DoesNotContain(used, name => name.StartsWith("Microsoft.EntityFrameworkCore"));
+    }
 }

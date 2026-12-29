@@ -2,7 +2,7 @@
 
 LoanSource is an ASP.NET Core MVC application on .NET 10. So far it contains the application foundation:
 the page layout, settings, logging, error handling and a health check. The dashboard shows sample data,
-and the application does not use a database yet.
+and no page uses the database yet.
 
 ## What you need
 
@@ -12,7 +12,11 @@ and the application does not use a database yet.
 - Optional: Visual Studio 2026 (version 18.0 or later), with the **ASP.NET and web development** workload.
   Visual Studio 2022 does not support .NET 10.
 
-You do not need SQL Server, a password or an API key to run the application or its tests.
+- Optional for now: SQL Server Express 2025, with the default instance name `SQLEXPRESS`. The application is
+  set up to connect to it with your Windows account. See
+  [Database connection](Docs/Configuration.md#database-connection) to use another instance.
+
+You do not need SQL Server running, a password or an API key to run the application or its tests.
 
 ## Get the code
 
@@ -69,6 +73,7 @@ requests to it, so they need no running site or browser.
 | --- | --- |
 | `AppShellTests` | Every page loads with the shared layout, and every link works |
 | `ConfigurationTests` | Settings are read and overridden correctly, and a missing name stops startup |
+| `DatabaseConfigurationTests` | The database settings are read correctly, and startup does not need the database |
 | `DependencyInjectionTests` | The services are registered in the real application |
 | `ErrorHandlingTests` | Errors are logged once, and users never see exception details |
 | `HealthCheckTests` | `/health` reports healthy and unhealthy correctly |
@@ -89,7 +94,7 @@ name is not `LoanSource`, remove `Application:Name` from your User Secrets. The 
 | Project | Contains |
 | --- | --- |
 | `src/LoanSource.Web` | Controllers, views, settings and startup |
-| `src/LoanSource.Infrastructure` | Code that reaches outside the application, such as the system clock |
+| `src/LoanSource.Infrastructure` | Code that reaches outside the application, such as the database and the system clock |
 | `src/LoanSource.Application` | Use cases and application services |
 | `src/LoanSource.Domain` | Business entities and rules. Empty for now |
 | `tests/LoanSource.Tests` | All automated tests |

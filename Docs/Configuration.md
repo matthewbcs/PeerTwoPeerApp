@@ -32,11 +32,47 @@ The environment comes from `ASPNETCORE_ENVIRONMENT`. Visual Studio sets it to `D
 | Setting | Required | Purpose |
 | --- | --- | --- |
 | `Application:Name` | Yes | Product name in page titles, the sidebar and the dashboard welcome |
+| `ConnectionStrings:DefaultConnection` | When the database is used | The SQL Server database. See [Database connection](#database-connection) |
 | `Logging:LogLevel:*` | No | How much is logged for each category |
 | `Logging:Console:*` | No | How console log entries are written. See [Logging and errors](Logging.md) |
 | `AllowedHosts` | No | Host names the application answers to. Replace `*` with the real host name when deploying |
 
-The application does not need any secrets yet.
+The application does not need any secrets on a machine that uses SQL Server Express with Windows sign-in.
+
+## Database connection
+
+The key is `ConnectionStrings:DefaultConnection` in every environment. Only the value changes.
+
+### On your machine
+
+`appsettings.Development.json` points to a local SQL Server Express instance and signs in with your
+Windows account, so there is no password in it:
+
+```
+Server=localhost\SQLEXPRESS;Database=LoanSource;Integrated Security=True;Encrypt=True;TrustServerCertificate=True
+```
+
+`SQLEXPRESS` is the default Express instance name. If yours is different, or you need a SQL Server login,
+do not edit that file. Override the value in User Secrets:
+
+```
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost\OTHERNAME;Database=LoanSource;Integrated Security=True;Encrypt=True;TrustServerCertificate=True" --project src/LoanSource.Web
+```
+
+`TrustServerCertificate=True` accepts the self-signed certificate that a local SQL Server uses. Do not use
+it on a server.
+
+### On a server
+
+No value is committed for production. Set the `ConnectionStrings__DefaultConnection` environment variable
+to the address of that environment's SQL Server. The code does not depend on the Express edition. Prefer a
+sign-in without a password, such as a Windows service account or an Azure managed identity. If you need a
+password, keep it in the hosting platform's secret store.
+
+### When it is used
+
+The application starts without connecting to the database, and starts even if the setting is missing. The
+first operation that needs the database then fails with an error that names the setting.
 
 ## Secrets on your machine
 
@@ -85,5 +121,5 @@ export Application__Name="LoanSource Test"
    `appsettings` file.
 4. Add it to the table above.
 
-If a required setting is missing, the application stops at startup with an `OptionsValidationException`
+If a required setting in an options class is missing, the application stops at startup with an `OptionsValidationException`
 that names the setting.

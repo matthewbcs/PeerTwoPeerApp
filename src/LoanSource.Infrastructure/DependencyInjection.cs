@@ -1,17 +1,42 @@
+using LoanSource.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LoanSource.Infrastructure;
 
 public static class DependencyInjection
 {
+    /// <summary>The name under <c>ConnectionStrings</c>. It is the same in every environment.</summary>
+    public const string ConnectionStringName = "DefaultConnection";
+
     /// <summary>
-    /// Registers implementations that reach outside the application, such as the system clock.
-    /// Persistence and external providers belong here when they are added.
+    /// Registers implementations that reach outside the application, such as the database and the system clock.
+    /// External providers belong here when they are added.
     /// </summary>
     public static IServiceCollection AddInfrastructure(this IServiceCollection services)
     {
         services.AddSingleton(TimeProvider.System);
 
+        // This runs when a context is first needed, not at startup. Nothing connects until a query runs.
+        services.AddDbContext<ApplicationDbContext>((provider, options) =>
+            options.UseSqlServer(GetConnectionString(provider.GetRequiredService<IConfiguration>())));
+
         return services;
+    }
+
+    private static string GetConnectionString(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString(ConnectionStringName);
+
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                $"ConnectionStrings:{ConnectionStringName} is missing. Set it in User Secrets on your own machine, " +
+                $"or in the ConnectionStrings__{ConnectionStringName} environment variable on a server. " +
+                "See Docs/Configuration.md.");
+        }
+
+        return connectionString;
     }
 }
