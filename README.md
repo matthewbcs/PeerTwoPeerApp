@@ -1,8 +1,8 @@
 # LoanSource
 
 LoanSource is an ASP.NET Core MVC application on .NET 10. So far it contains the application foundation:
-the page layout, settings, logging, error handling and a health check. The dashboard shows sample data,
-and no page uses the database yet.
+the page layout, settings, logging, error handling, a health check and the setup for user accounts. The
+dashboard shows sample data, no page uses the database yet, and there is no sign-in page yet.
 
 ## What you need
 
@@ -78,6 +78,7 @@ requests to it, so they need no running site or browser.
 | `ErrorHandlingTests` | Errors are logged once, and users never see exception details |
 | `HealthCheckTests` | `/health` reports healthy and unhealthy correctly |
 | `HomeControllerTests` | The dashboard controller passes its data to the view |
+| `IdentityConfigurationTests` | User accounts use the application's database and the expected rules |
 | `ProjectBoundaryTests` | Each project only uses the projects it is allowed to |
 
 To run one class:
@@ -94,7 +95,7 @@ name is not `LoanSource`, remove `Application:Name` from your User Secrets. The 
 | Project | Contains |
 | --- | --- |
 | `src/LoanSource.Web` | Controllers, views, settings and startup |
-| `src/LoanSource.Infrastructure` | Code that reaches outside the application, such as the database and the system clock |
+| `src/LoanSource.Infrastructure` | Code that reaches outside the application, such as the database, user accounts and the system clock |
 | `src/LoanSource.Application` | Use cases and application services |
 | `src/LoanSource.Domain` | Business entities and rules. Empty for now |
 | `tests/LoanSource.Tests` | All automated tests |
@@ -105,6 +106,7 @@ Application directly.
 ## More documentation
 
 - [Settings and secrets](Docs/Configuration.md)
+- [User accounts](Docs/Identity.md)
 - [Logging and errors](Docs/Logging.md)
 - [Health checks](Docs/HealthChecks.md)
 - [Build brief](Docs/LoanSource_Claude_Code_Build_Brief.docx)

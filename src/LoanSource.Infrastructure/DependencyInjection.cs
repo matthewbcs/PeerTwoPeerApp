@@ -1,4 +1,6 @@
+using LoanSource.Infrastructure.Identity;
 using LoanSource.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,7 +13,8 @@ public static class DependencyInjection
     public const string ConnectionStringName = "DefaultConnection";
 
     /// <summary>
-    /// Registers implementations that reach outside the application, such as the database and the system clock.
+    /// Registers implementations that reach outside the application, such as the database, user accounts
+    /// and the system clock.
     /// External providers belong here when they are added.
     /// </summary>
     public static IServiceCollection AddInfrastructure(this IServiceCollection services)
@@ -21,6 +24,12 @@ public static class DependencyInjection
         // This runs when a context is first needed, not at startup. Nothing connects until a query runs.
         services.AddDbContext<ApplicationDbContext>((provider, options) =>
             options.UseSqlServer(GetConnectionString(provider.GetRequiredService<IConfiguration>())));
+
+        // Identity's defaults cover password rules, lockout, password hashing and the sign-in cookie.
+        // Unique email addresses are the only rule that is not on by default. See Docs/Identity.md.
+        services.AddIdentity<ApplicationUser, IdentityRole>(options => options.User.RequireUniqueEmail = true)
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
 
         return services;
     }

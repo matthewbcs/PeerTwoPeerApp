@@ -4,6 +4,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Identity's sign-in services are part of ASP.NET Core, not a separate package. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
   </ItemGroup>
 </Project>

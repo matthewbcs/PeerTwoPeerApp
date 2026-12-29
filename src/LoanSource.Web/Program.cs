@@ -34,6 +34,10 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+// Reads the sign-in cookie, then applies access rules. No page has an access rule yet, so all stay open.
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
