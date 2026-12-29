@@ -1,5 +1,6 @@
 using LoanSource.Application;
 using LoanSource.Infrastructure;
+using LoanSource.Web.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,6 +8,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure();
 builder.Services.AddControllersWithViews();
+
+// Bind settings to typed options. ValidateOnStart stops the application from starting with invalid settings.
+builder.Services.AddOptions<ApplicationOptions>()
+    .BindConfiguration(ApplicationOptions.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
 var app = builder.Build();
 

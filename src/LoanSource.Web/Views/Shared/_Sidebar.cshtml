@@ -17,9 +17,9 @@
 
 <aside class="sidebar" id="sidebar" aria-label="Sidebar">
     <div class="sidebar__header">
-        <a class="brand" asp-controller="Home" asp-action="Index" aria-label="LoanSource home">
+        <a class="brand" asp-controller="Home" asp-action="Index" aria-label="@AppOptions.Value.Name home">
             <svg class="brand__mark" aria-hidden="true" focusable="false"><use href="@Url.Content("~/img/icons.svg")#logo"></use></svg>
-            <span>LoanSource</span>
+            <span>@AppOptions.Value.Name</span>
         </a>
         <button class="icon-button sidebar__close" type="button" id="sidebar-close" aria-label="Close menu">
             <partial name="_Icon" model='"close"' />
