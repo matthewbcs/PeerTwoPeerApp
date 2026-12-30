@@ -3,8 +3,8 @@
 LoanSource uses [ASP.NET Core Identity](https://learn.microsoft.com/aspnet/core/security/authentication/identity)
 for accounts, passwords and roles. Do not add another password table or hash passwords yourself.
 
-There are no sign-in or registration pages yet, and every page is open to everyone. The database tables
-are not created yet either, so accounts cannot be saved until the first migration is added.
+There are no sign-in or registration pages yet, and every page is open to everyone. To create the tables on
+your machine, see [Database tables](Database.md).
 
 ## Where things are
 

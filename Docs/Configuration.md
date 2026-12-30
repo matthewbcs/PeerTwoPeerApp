@@ -70,6 +70,8 @@ to the address of that environment's SQL Server. The code does not depend on the
 sign-in without a password, such as a Windows service account or an Azure managed identity. If you need a
 password, keep it in the hosting platform's secret store.
 
+The `dotnet ef` commands use the same setting. See [Database tables](Database.md).
+
 ### When it is used
 
 The application starts without connecting to the database, and starts even if the setting is missing. The

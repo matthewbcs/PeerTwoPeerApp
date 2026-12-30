@@ -1,8 +1,8 @@
 # LoanSource
 
 LoanSource is an ASP.NET Core MVC application on .NET 10. So far it contains the application foundation:
-the page layout, settings, logging, error handling, a health check and the setup for user accounts. The
-dashboard shows sample data, no page uses the database yet, and there is no sign-in page yet.
+the page layout, settings, logging, error handling, a health check, and the setup and database tables for
+user accounts. The dashboard shows sample data, no page uses the database yet, and there is no sign-in page yet.
 
 ## What you need
 
@@ -52,6 +52,18 @@ browser. To run without HTTPS, use `--launch-profile http` and open <http://loca
 
 To check that the application is running, open <https://localhost:7056/health>. It answers `Healthy`.
 
+## Create the database
+
+No page needs it yet. With SQL Server running on your machine, run these from the same folder:
+
+```
+dotnet tool restore
+dotnet ef database update --project src/LoanSource.Infrastructure --startup-project src/LoanSource.Web
+```
+
+This creates the `LoanSource` database and its tables. [Database tables](Docs/Database.md) explains how to
+check the result, what to do if it fails, and how to change the tables.
+
 ## Settings and secrets
 
 The application runs with the settings in the repository, and needs no secrets yet. When you do need
@@ -79,6 +91,7 @@ requests to it, so they need no running site or browser.
 | `HealthCheckTests` | `/health` reports healthy and unhealthy correctly |
 | `HomeControllerTests` | The dashboard controller passes its data to the view |
 | `IdentityConfigurationTests` | User accounts use the application's database and the expected rules |
+| `MigrationTests` | The migrations are up to date with the entities |
 | `ProfileModelTests` | Borrower and investor profiles are mapped to the expected tables |
 | `ProjectBoundaryTests` | Each project only uses the projects it is allowed to |
 
@@ -107,6 +120,7 @@ Application directly.
 ## More documentation
 
 - [Settings and secrets](Docs/Configuration.md)
+- [Database tables](Docs/Database.md)
 - [User accounts](Docs/Identity.md)
 - [Logging and errors](Docs/Logging.md)
 - [Health checks](Docs/HealthChecks.md)
