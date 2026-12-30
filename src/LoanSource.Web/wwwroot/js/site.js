@@ -5,6 +5,7 @@
     const closeButton = document.getElementById("sidebar-close");
     const backdrop = document.getElementById("sidebar-backdrop");
     const body = document.getElementById("shell-body");
+    // Only there when someone is signed in.
     const userMenu = document.getElementById("user-menu");
 
     const isOpen = () => root.classList.contains("sidebar-open");
@@ -34,14 +35,14 @@
         }
         if (isOpen()) {
             setOpen(false);
-        } else if (userMenu.open) {
+        } else if (userMenu?.open) {
             userMenu.open = false;
             userMenu.querySelector("summary").focus();
         }
     });
 
     document.addEventListener("click", (event) => {
-        if (!userMenu.contains(event.target)) {
+        if (userMenu && !userMenu.contains(event.target)) {
             userMenu.open = false;
         }
     });

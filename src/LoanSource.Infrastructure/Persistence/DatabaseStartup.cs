@@ -17,7 +17,7 @@ public static class DatabaseStartup
         await using var scope = services.CreateAsyncScope();
         var logger = scope.ServiceProvider.GetRequiredService<ILogger<ApplicationDbContext>>();
 
-        // No page needs the database yet, so a failure is logged and the application still starts. That lets a
+        // Only signing in needs the database so far, so a failure is logged and the application still starts. That lets a
         // developer without SQL Server run it.
         try
         {

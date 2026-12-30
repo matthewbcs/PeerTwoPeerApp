@@ -1,8 +1,8 @@
 # LoanSource
 
 LoanSource is an ASP.NET Core MVC application on .NET 10. So far it contains the application foundation:
-the page layout, settings, logging, error handling, a health check, and the setup and database tables for
-user accounts. The dashboard shows sample data, no page uses the database yet, and there is no sign-in page yet.
+the page layout, settings, logging, error handling, health checks, the database tables for user accounts, and
+pages to sign in and out. The dashboard shows sample data, and there is no page to create an account yet.
 
 ## What you need
 
@@ -12,7 +12,7 @@ user accounts. The dashboard shows sample data, no page uses the database yet, a
 - Optional: Visual Studio 2026 (version 18.0 or later), with the **ASP.NET and web development** workload.
   Visual Studio 2022 does not support .NET 10.
 
-- Optional for now: SQL Server Express 2025, installed as the default instance. The application is set up to
+- SQL Server Express 2025, installed as the default instance. Only signing in needs it so far. The application is set up to
   connect to it with your Windows account. See
   [Database connection](Docs/Configuration.md#database-connection) to use a named instance.
 
@@ -102,6 +102,7 @@ requests to it, so they need no running site or browser.
 | `ProfileModelTests` | Borrower and investor profiles are mapped to the expected tables |
 | `ProjectBoundaryTests` | Each project only uses the projects it is allowed to |
 | `SmtpEmailSenderTests` | Emails reach a test email server, and failures reveal nothing private |
+| `SignInTests` | People can sign in and out, and a failed sign-in never shows whether an account exists |
 | `RoleSeederTests` | Missing roles are created once, and a failure is reported |
 
 The two integration test classes create a temporary database and delete it afterwards. They never use your own.

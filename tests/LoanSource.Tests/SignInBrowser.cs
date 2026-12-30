@@ -1,0 +1,53 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Mvc.Testing;
+
+namespace LoanSource.Tests;
+
+/// <summary>Fills in the sign-in and sign-out forms as a browser would, with cookies and antiforgery tokens.</summary>
+public sealed class SignInBrowser(WebApplicationFactory<Program> factory) : IDisposable
+{
+    public HttpClient Client { get; } =
+        factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+    public void Dispose() => Client.Dispose();
+
+    public static string LoginUrl(string? returnUrl) =>
+        "/Account/Login" + (returnUrl is null ? "" : $"?ReturnUrl={Uri.EscapeDataString(returnUrl)}");
+
+    public Task<string> GetHtmlAsync(string url) => Client.GetStringAsync(url);
+
+    public async Task<HttpResponseMessage> SignInAsync(string email, string password, string? returnUrl = null)
+    {
+        var html = await GetHtmlAsync(LoginUrl(returnUrl));
+        var hidden = Regex.Match(html, "name=\"ReturnUrl\" value=\"([^\"]*)\"").Groups[1].Value;
+
+        return await Client.PostAsync("/Account/Login", new FormUrlEncodedContent(
+        [
+            new("Email", email),
+            new("Password", password),
+            new("ReturnUrl", WebUtility.HtmlDecode(hidden)),
+            new("__RequestVerificationToken", TokenIn(html))
+        ]));
+    }
+
+    public async Task<HttpResponseMessage> SignOutAsync() =>
+        await Client.PostAsync("/Account/Logout", new FormUrlEncodedContent(
+            [new("__RequestVerificationToken", TokenIn(await GetHtmlAsync("/")))]));
+
+    public static string TokenIn(string html)
+    {
+        var token = Regex.Match(html, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
+        Assert.NotEmpty(token);
+        return token;
+    }
+
+    public static string SessionCookieOf(HttpResponseMessage response) =>
+        Assert.Single(response.Headers.GetValues("Set-Cookie"), cookie => cookie.StartsWith(".AspNetCore.Identity.Application="));
+
+    public static string RedirectOf(HttpResponseMessage response)
+    {
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        return response.Headers.Location!.OriginalString;
+    }
+}

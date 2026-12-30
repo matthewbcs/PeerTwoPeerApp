@@ -25,15 +25,24 @@
         <input type="search" disabled aria-label="Search (not available yet)" placeholder="Search is not available yet" />
     </div>
 
-    <details class="user-menu" id="user-menu">
-        <summary>
-            <span class="avatar"><partial name="_Icon" model='"user"' /></span>
-            <span class="user-menu__name">Guest</span>
-            <partial name="_Icon" model='"chevron"' />
-        </summary>
-        <div class="user-menu__panel">
-            <strong>No one is signed in</strong>
-            <p>Accounts and profiles are not implemented yet.</p>
-        </div>
-    </details>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <details class="user-menu" id="user-menu">
+            <summary>
+                <span class="avatar"><partial name="_Icon" model='"user"' /></span>
+                <span class="user-menu__name">@User.Identity.Name</span>
+                <partial name="_Icon" model='"chevron"' />
+            </summary>
+            <div class="user-menu__panel">
+                <p>Signed in as <strong>@User.Identity.Name</strong></p>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="button" type="submit">Sign out</button>
+                </form>
+            </div>
+        </details>
+    }
+    else
+    {
+        <a class="button topbar__sign-in" asp-controller="Account" asp-action="Login">Sign in</a>
+    }
 </header>

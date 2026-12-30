@@ -8,6 +8,8 @@ namespace LoanSource.Web.Controllers;
 /// Shows the friendly error page. It has no dependencies, so it still works when the service that
 /// caused the error cannot be created.
 /// </summary>
+// It also shows errors from forms, whatever is wrong with their antiforgery token.
+[IgnoreAntiforgeryToken]
 public class ErrorController : Controller
 {
     public const string Path = "/Error";

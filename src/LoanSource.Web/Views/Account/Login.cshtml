@@ -1,0 +1,35 @@
+@model LoginViewModel
+@{
+    Layout = "_AccountLayout";
+    ViewData["Title"] = "Sign in";
+
+    string? Invalid(string field) =>
+        ViewData.ModelState.GetFieldValidationState(field) == ModelValidationState.Invalid ? "true" : null;
+}
+
+<h1>Sign in</h1>
+
+@* The server checks the fields, so that every message looks the same. The return URL is checked when it is used. *@
+<form class="form" asp-action="Login" method="post" novalidate>
+    @if (ViewData.ModelState[""]?.Errors.FirstOrDefault() is { } failure)
+    {
+        <p class="form__failure" role="alert">@failure.ErrorMessage</p>
+    }
+
+    <div class="field">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" autocomplete="username" autofocus aria-invalid="@Invalid("Email")" aria-describedby="email-error" />
+        <span class="field__error" id="email-error" asp-validation-for="Email"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="Password"></label>
+        <input asp-for="Password" autocomplete="current-password" aria-invalid="@Invalid("Password")" aria-describedby="password-error" />
+        <span class="field__error" id="password-error" asp-validation-for="Password"></span>
+    </div>
+
+    <input asp-for="ReturnUrl" type="hidden" />
+    <button class="button" type="submit">Sign in</button>
+</form>
+
+@* Add the links to registration (KAN-22) and forgotten password (KAN-24) here when those pages exist. *@

@@ -160,6 +160,8 @@ public class ErrorHandlingTests
 
 /// <summary>Only added to the application by <see cref="ErrorHandlingTests"/>. MVC ignores nested classes.</summary>
 [Route("test/fail")]
+// The POST has no antiforgery token, because these tests are about the error itself.
+[IgnoreAntiforgeryToken]
 public class FailingController : Controller
 {
     public IActionResult Index() => throw new InvalidOperationException(ErrorHandlingTests.ExceptionMessage);

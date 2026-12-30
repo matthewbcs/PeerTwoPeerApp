@@ -3,7 +3,7 @@
 LoanSource uses [ASP.NET Core Identity](https://learn.microsoft.com/aspnet/core/security/authentication/identity)
 for accounts, passwords and roles. Do not add another password table or hash passwords yourself.
 
-There are no sign-in or registration pages yet, and every page is open to everyone. To create the tables on
+People can sign in and out, but there is no registration page yet, and every page is open to everyone. To create the tables on
 your machine, see [Database tables](Database.md).
 
 ## Where things are
@@ -16,10 +16,28 @@ your machine, see [Database tables](Database.md).
 | Role names, `RoleNames` | `src/LoanSource.Application/Accounts` |
 | Creating the roles, `RoleSeeder` | `src/LoanSource.Infrastructure/Identity` |
 | Registration and rules | `AddInfrastructure` in `src/LoanSource.Infrastructure/DependencyInjection.cs` |
+| Signing in and out, `AccountController` | `src/LoanSource.Web/Controllers`, with its pages in `Views/Account` |
 | Authentication and authorization middleware | `src/LoanSource.Web/Program.cs` |
 
 A user's ID is a string, stored as `nvarchar(450)`. Code in `LoanSource.Domain` cannot use
 `ApplicationUser`, so it refers to a user by that ID.
+
+## Signing in and out
+
+The sign-in page is `/Account/Login`. A page with `[Authorize]` sends people there and back again afterwards.
+Without a page to go back to, they go to the dashboard. An address on another site is ignored.
+
+- Every failed sign-in shows the same message, including for a locked account. Keep it that way, and do not add
+  a check that answers faster when there is no account, because both would show which email addresses are registered.
+- Signing in lasts until the browser closes, or for 14 days without a visit if it stays open.
+- Signing out deletes the cookie in that browser. Other devices stay signed in. The server keeps no list of
+  sessions, so a copy of the cookie made earlier works until it expires or the user's security stamp changes.
+  Identity checks the stamp every 30 minutes.
+
+Every POST, PUT, PATCH and DELETE in the application needs an antiforgery token. The filter is in `Program.cs`. A
+form with `asp-action` includes the token by itself.
+
+New pages for people who are not signed in, such as registration, can use the `_AccountLayout` layout.
 
 ## Profiles
 
@@ -57,7 +75,7 @@ These are Identity's defaults, except for the unique email address:
 | Password | At least 6 characters, with an upper-case letter, a lower-case letter, a digit and a symbol |
 | Lockout | 5 minutes after 5 wrong passwords |
 
-Lockout only counts wrong passwords when the sign-in code asks for it, by passing
-`lockoutOnFailure: true` to `PasswordSignInAsync`.
+`AccountController` passes `lockoutOnFailure: true` to `PasswordSignInAsync`. Without it, wrong passwords are not
+counted.
 
 Identity checks for unique email addresses in code. The database does not enforce it.

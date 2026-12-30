@@ -75,6 +75,26 @@ public class IdentityIntegrationTests(TestDatabase database)
         Assert.Equal(before.Take(2).Select(role => role.Id), after.Take(2).Select(role => role.Id));
     }
 
+    [SqlServerFact]
+    public async Task User_CanSignInAndOut()
+    {
+        const string password = "Test-only-1";
+        var email = $"{Guid.NewGuid():N}@example.com";
+        await WithUsersAsync(users => users.CreateAsync(new ApplicationUser { UserName = email, Email = email }, password));
+        using var browser = new SignInBrowser(database.Application);
+
+        using var refused = await browser.SignInAsync(email, "Wrong-1");
+        Assert.DoesNotContain(email, await browser.GetHtmlAsync("/"));
+        Assert.Equal(1, (await WithUsersAsync(users => users.FindByEmailAsync(email)))!.AccessFailedCount);
+
+        using var signedIn = await browser.SignInAsync(email, password);
+        Assert.Contains(email, await browser.GetHtmlAsync("/"));
+        Assert.Equal(0, (await WithUsersAsync(users => users.FindByEmailAsync(email)))!.AccessFailedCount);
+
+        using var signedOut = await browser.SignOutAsync();
+        Assert.DoesNotContain(email, await browser.GetHtmlAsync("/"));
+    }
+
     private Task<T> WithUsersAsync<T>(Func<UserManager<ApplicationUser>, Task<T>> action) =>
         database.RunAsync(services => action(services.GetRequiredService<UserManager<ApplicationUser>>()));
 

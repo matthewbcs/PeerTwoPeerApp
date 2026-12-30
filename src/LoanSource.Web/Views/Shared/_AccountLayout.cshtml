@@ -1,0 +1,23 @@
+@* For pages that people use before they are signed in. They have no sidebar or top bar. *@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @AppOptions.Value.Name</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="account">
+    <header class="account__header">
+        <a class="brand" asp-controller="Home" asp-action="Index" aria-label="@AppOptions.Value.Name home">
+            <svg class="brand__mark" aria-hidden="true" focusable="false"><use href="@Url.Content("~/img/icons.svg")#logo"></use></svg>
+            <span>@AppOptions.Value.Name</span>
+        </a>
+    </header>
+    <main class="account__main">
+        <div class="card account__card">
+            @RenderBody()
+        </div>
+    </main>
+</body>
+</html>

@@ -4,13 +4,16 @@ using LoanSource.Infrastructure.Persistence;
 using LoanSource.Web.Configuration;
 using LoanSource.Web.Controllers;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure();
-builder.Services.AddControllersWithViews();
+// Every POST, PUT, PATCH and DELETE needs an antiforgery token. Forms with asp-action include it by themselves.
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddHealthChecks();
 
 // Bind settings to typed options. ValidateOnStart stops the application from starting with invalid settings.
