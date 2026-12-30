@@ -79,6 +79,7 @@ requests to it, so they need no running site or browser.
 | `HealthCheckTests` | `/health` reports healthy and unhealthy correctly |
 | `HomeControllerTests` | The dashboard controller passes its data to the view |
 | `IdentityConfigurationTests` | User accounts use the application's database and the expected rules |
+| `ProfileModelTests` | Borrower and investor profiles are mapped to the expected tables |
 | `ProjectBoundaryTests` | Each project only uses the projects it is allowed to |
 
 To run one class:
@@ -97,7 +98,7 @@ name is not `LoanSource`, remove `Application:Name` from your User Secrets. The 
 | `src/LoanSource.Web` | Controllers, views, settings and startup |
 | `src/LoanSource.Infrastructure` | Code that reaches outside the application, such as the database, user accounts and the system clock |
 | `src/LoanSource.Application` | Use cases and application services |
-| `src/LoanSource.Domain` | Business entities and rules. Empty for now |
+| `src/LoanSource.Domain` | Business entities and rules. Borrower and investor profiles so far |
 | `tests/LoanSource.Tests` | All automated tests |
 
 Dependencies point inwards: Web, then Infrastructure, then Application, then Domain. Web may also use
