@@ -20,8 +20,8 @@ builder.Services.AddOptions<ApplicationOptions>()
 
 var app = builder.Build();
 
-// Creates and updates the database on a developer's machine. It never runs on a live site, even if the setting
-// is turned on there. See Docs/Database.md.
+// Creates and updates the database, including the roles, on a developer's machine. It never runs on a live
+// site, even if the setting is turned on there. See Docs/Database.md.
 if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("Database:UpdateOnStartup"))
 {
     await app.Services.UpdateDatabaseAsync();

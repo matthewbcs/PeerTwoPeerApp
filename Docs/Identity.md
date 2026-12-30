@@ -13,6 +13,8 @@ your machine, see [Database tables](Database.md).
 | The user, `ApplicationUser` | `src/LoanSource.Infrastructure/Identity` |
 | The tables, through `ApplicationDbContext` | `src/LoanSource.Infrastructure/Persistence` |
 | Borrower and investor profiles | `src/LoanSource.Domain/Profiles`, mapped in `src/LoanSource.Infrastructure/Persistence/Configurations` |
+| Role names, `RoleNames` | `src/LoanSource.Application/Accounts` |
+| Creating the roles, `RoleSeeder` | `src/LoanSource.Infrastructure/Identity` |
 | Registration and rules | `AddInfrastructure` in `src/LoanSource.Infrastructure/DependencyInjection.cs` |
 | Authentication and authorization middleware | `src/LoanSource.Web/Program.cs` |
 
@@ -29,6 +31,21 @@ adds the rest.
 - The database does not stop a user from having one profile of each type. Registration has to create only one.
 - An account cannot be deleted while it has a profile. Delete the profile first.
 - The database sets `CreatedAtUtc`. Code that changes a profile sets `UpdatedAtUtc`.
+
+## Roles
+
+There are three roles: `Borrower`, `Investor` and `Admin`. In code, use the constants in `RoleNames`, for example
+`[Authorize(Roles = RoleNames.Admin)]`. No page checks a role yet, and no account is given one.
+
+After the application updates the database at startup, `RoleSeeder` creates the roles that are missing. It leaves
+existing roles alone and never creates an account. Like the database update, this only happens in `Development`.
+See [On a live site](Database.md#on-a-live-site).
+
+If it fails, the application logs `The roles could not be created`, with the reason, and starts anyway. It tries
+again at the next start.
+
+To add a role, add it to `RoleNames`, including `All`. Renaming one there creates a second role and leaves the old
+one, with its users, in the database.
 
 ## Rules
 

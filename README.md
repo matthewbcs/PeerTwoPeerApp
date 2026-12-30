@@ -56,7 +56,7 @@ To check that the application is running, open <https://localhost:7056/health>. 
 ## The database
 
 When you run the application on your machine, it creates the `LoanSource` database and its tables, and applies
-new changes to them. Your data is kept between runs. This never happens on a live site.
+new changes to them. It also adds the Borrower, Investor and Admin roles. Your data is kept between runs. This never happens on a live site.
 [Database tables](Docs/Database.md) explains how to check the result, what to do if it fails, and how to change
 the tables.
 
@@ -91,6 +91,7 @@ requests to it, so they need no running site or browser.
 | `MigrationTests` | The migrations are up to date with the entities |
 | `ProfileModelTests` | Borrower and investor profiles are mapped to the expected tables |
 | `ProjectBoundaryTests` | Each project only uses the projects it is allowed to |
+| `RoleSeederTests` | Missing roles are created once, and a failure is reported |
 
 To run one class:
 

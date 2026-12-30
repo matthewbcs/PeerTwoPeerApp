@@ -31,6 +31,8 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
 
+        services.AddScoped<RoleSeeder>();
+
         return services;
     }
 

@@ -18,7 +18,8 @@ string in User Secrets. See [Database connection](Configuration.md#database-conn
 
 Then run the application. In the `Development` environment, which Visual Studio uses, it creates the
 `LoanSource` database if it does not exist and applies the migrations that it does not have yet. Your data is
-kept between runs. A new migration only makes the changes written in it.
+kept between runs. A new migration only makes the changes written in it. The application then adds any
+[roles](Identity.md#roles) that are missing.
 
 If the update fails, the application logs `The database could not be created or updated`, with the reason,
 and starts anyway. Without a SQL Server, it can take about 15 seconds longer to start. To turn the update
@@ -39,19 +40,21 @@ dotnet ef database update --project src/LoanSource.Infrastructure --startup-proj
 ```
 
 The first command installs the version of the `dotnet ef` tool that this repository uses. The second makes the
-same update as the application, and ends with `Done.` You can run it again safely.
+same table changes as the application, and ends with `Done.` You can run it again safely. It does not add the
+roles. The application adds them the next time it starts.
 
 ## On a live site
 
 The application never updates the database outside `Development`, even if `Database:UpdateOnStartup` is turned
-on there. The check is in `Program.cs`. Before going live, decide how migrations are applied as a step of the
-deployment, and make sure `ASPNETCORE_ENVIRONMENT` is not `Development` on the server.
+on there. The check is in `Program.cs`. Before going live, decide how migrations are applied and the roles are
+added as a step of the deployment, and make sure `ASPNETCORE_ENVIRONMENT` is not `Development` on the server.
 
 ## Check the result
 
 In SQL Server Management Studio or Visual Studio's SQL Server Object Explorer, connect to your server and
 open **Databases > LoanSource > Tables**. There should be ten tables: seven `AspNet` tables, the two profile
-tables, and `__EFMigrationsHistory`, where EF Core records what it has applied.
+tables, and `__EFMigrationsHistory`, where EF Core records what it has applied. `AspNetRoles` should have
+three rows: `Borrower`, `Investor` and `Admin`.
 
 ## If it fails
 
