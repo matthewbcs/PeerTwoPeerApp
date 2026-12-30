@@ -17,7 +17,8 @@ user accounts. The dashboard shows sample data, no page uses the database yet, a
   [Database connection](Docs/Configuration.md#database-connection) to use a named instance.
 
 You do not need SQL Server running, a password or an API key to run the application or its tests. Without SQL
-Server, the application logs a database error and can take about 15 seconds longer to start.
+Server, the application logs a database error and can take about 15 seconds longer to start, and the tests that
+need a database are skipped.
 
 ## Get the code
 
@@ -87,12 +88,17 @@ requests to it, so they need no running site or browser.
 | `DependencyInjectionTests` | The services are registered in the real application |
 | `ErrorHandlingTests` | Errors are logged once, and users never see exception details |
 | `HealthCheckTests` | `/health` and `/health/ready` report healthy and unhealthy correctly |
+| `DatabaseIntegrationTests` | The tables and profile rules work in a real SQL Server |
+| `IdentityIntegrationTests` | User accounts and roles work in a real SQL Server |
 | `HomeControllerTests` | The dashboard controller passes its data to the view |
 | `IdentityConfigurationTests` | User accounts use the application's database and the expected rules |
 | `MigrationTests` | The migrations are up to date with the entities |
 | `ProfileModelTests` | Borrower and investor profiles are mapped to the expected tables |
 | `ProjectBoundaryTests` | Each project only uses the projects it is allowed to |
 | `RoleSeederTests` | Missing roles are created once, and a failure is reported |
+
+The two integration test classes create a temporary database and delete it afterwards. They never use your own.
+See [Integration tests](Docs/IntegrationTests.md).
 
 To run one class:
 
@@ -123,5 +129,6 @@ Application directly.
 - [User accounts](Docs/Identity.md)
 - [Logging and errors](Docs/Logging.md)
 - [Health checks](Docs/HealthChecks.md)
+- [Integration tests](Docs/IntegrationTests.md)
 - [Build brief](Docs/LoanSource_Claude_Code_Build_Brief.docx)
 - [SQL Server schema](Docs/LoanSource_SQL_Server_Schema.sql)
