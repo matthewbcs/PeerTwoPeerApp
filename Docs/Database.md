@@ -16,18 +16,36 @@ You need SQL Server running on your machine and a Windows account that can creat
 Server is a named instance such as `SQLEXPRESS`, or uses a SQL Server login, first set your own connection
 string in User Secrets. See [Database connection](Configuration.md#database-connection).
 
-Run these from the folder that contains `LoanSource.sln`:
+Then run the application. In the `Development` environment, which Visual Studio uses, it creates the
+`LoanSource` database if it does not exist and applies the migrations that it does not have yet. Your data is
+kept between runs. A new migration only makes the changes written in it.
+
+If the update fails, the application logs `The database could not be created or updated`, with the reason,
+and starts anyway. Without a SQL Server, it can take about 15 seconds longer to start. To turn the update
+off on your machine, run:
+
+```
+dotnet user-secrets set "Database:UpdateOnStartup" "false" --project src/LoanSource.Web
+```
+
+### From the command line
+
+You can also update the database without running the application. Run these from the folder that contains
+`LoanSource.sln`:
 
 ```
 dotnet tool restore
 dotnet ef database update --project src/LoanSource.Infrastructure --startup-project src/LoanSource.Web
 ```
 
-The first command installs the version of the `dotnet ef` tool that this repository uses. The second creates
-the `LoanSource` database if it does not exist, and applies the migrations that it does not have yet. It ends
-with `Done.` You can run it again safely, and should run it after getting code that has a new migration.
+The first command installs the version of the `dotnet ef` tool that this repository uses. The second makes the
+same update as the application, and ends with `Done.` You can run it again safely.
 
-The application does not apply migrations when it starts.
+## On a live site
+
+The application never updates the database outside `Development`, even if `Database:UpdateOnStartup` is turned
+on there. The check is in `Program.cs`. Before going live, decide how migrations are applied as a step of the
+deployment, and make sure `ASPNETCORE_ENVIRONMENT` is not `Development` on the server.
 
 ## Check the result
 
@@ -52,7 +70,7 @@ This deletes the database that your connection string points to, with everything
 dotnet ef database drop --project src/LoanSource.Infrastructure --startup-project src/LoanSource.Web
 ```
 
-Then run `dotnet ef database update` again as above.
+Then run the application, or `dotnet ef database update`, to create it again.
 
 ## Change the tables
 
@@ -65,7 +83,7 @@ Then run `dotnet ef database update` again as above.
    ```
 
 3. Read the generated file. Look for dropped columns, because they lose data.
-4. Update your database, run the tests, and commit all the files in `Migrations`.
+4. Run the application to update your database, run the tests, and commit all the files in `Migrations`.
 
 Do not edit or delete a migration that is already in `main`, because other databases may have applied it.
 Add another one instead. `MigrationTests` fails if an entity changes without a migration.

@@ -33,6 +33,7 @@ The environment comes from `ASPNETCORE_ENVIRONMENT`. Visual Studio sets it to `D
 | --- | --- | --- |
 | `Application:Name` | Yes | Product name in page titles, the sidebar and the dashboard welcome |
 | `ConnectionStrings:DefaultConnection` | When the database is used | The SQL Server database. See [Database connection](#database-connection) |
+| `Database:UpdateOnStartup` | No | Creates and updates the database when the application starts. Only works in `Development`. See [Database tables](Database.md) |
 | `Logging:LogLevel:*` | No | How much is logged for each category |
 | `Logging:Console:*` | No | How console log entries are written. See [Logging and errors](Logging.md) |
 | `AllowedHosts` | No | Host names the application answers to. Replace `*` with the real host name when deploying |
@@ -74,8 +75,11 @@ The `dotnet ef` commands use the same setting. See [Database tables](Database.md
 
 ### When it is used
 
-The application starts without connecting to the database, and starts even if the setting is missing. The
-first operation that needs the database then fails with an error that names the setting.
+In `Development`, the application updates the database when it starts. If that fails, it logs an error and
+starts anyway. See [Database tables](Database.md).
+
+In every other environment it starts without connecting, and starts even if the setting is missing. The first
+operation that needs the database then fails with an error that names the setting.
 
 ## Secrets on your machine
 

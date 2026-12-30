@@ -16,7 +16,8 @@ user accounts. The dashboard shows sample data, no page uses the database yet, a
   connect to it with your Windows account. See
   [Database connection](Docs/Configuration.md#database-connection) to use a named instance.
 
-You do not need SQL Server running, a password or an API key to run the application or its tests.
+You do not need SQL Server running, a password or an API key to run the application or its tests. Without SQL
+Server, the application logs a database error and can take about 15 seconds longer to start.
 
 ## Get the code
 
@@ -52,17 +53,12 @@ browser. To run without HTTPS, use `--launch-profile http` and open <http://loca
 
 To check that the application is running, open <https://localhost:7056/health>. It answers `Healthy`.
 
-## Create the database
+## The database
 
-No page needs it yet. With SQL Server running on your machine, run these from the same folder:
-
-```
-dotnet tool restore
-dotnet ef database update --project src/LoanSource.Infrastructure --startup-project src/LoanSource.Web
-```
-
-This creates the `LoanSource` database and its tables. [Database tables](Docs/Database.md) explains how to
-check the result, what to do if it fails, and how to change the tables.
+When you run the application on your machine, it creates the `LoanSource` database and its tables, and applies
+new changes to them. Your data is kept between runs. This never happens on a live site.
+[Database tables](Docs/Database.md) explains how to check the result, what to do if it fails, and how to change
+the tables.
 
 ## Settings and secrets
 
@@ -86,6 +82,7 @@ requests to it, so they need no running site or browser.
 | `AppShellTests` | Every page loads with the shared layout, and every link works |
 | `ConfigurationTests` | Settings are read and overridden correctly, and a missing name stops startup |
 | `DatabaseConfigurationTests` | The database settings are read correctly, and startup does not need the database |
+| `DatabaseStartupTests` | The application updates the database at startup in development only |
 | `DependencyInjectionTests` | The services are registered in the real application |
 | `ErrorHandlingTests` | Errors are logged once, and users never see exception details |
 | `HealthCheckTests` | `/health` reports healthy and unhealthy correctly |

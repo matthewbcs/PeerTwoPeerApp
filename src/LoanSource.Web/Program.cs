@@ -1,5 +1,6 @@
 using LoanSource.Application;
 using LoanSource.Infrastructure;
+using LoanSource.Infrastructure.Persistence;
 using LoanSource.Web.Configuration;
 using LoanSource.Web.Controllers;
 
@@ -18,6 +19,13 @@ builder.Services.AddOptions<ApplicationOptions>()
     .ValidateOnStart();
 
 var app = builder.Build();
+
+// Creates and updates the database on a developer's machine. It never runs on a live site, even if the setting
+// is turned on there. See Docs/Database.md.
+if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("Database:UpdateOnStartup"))
+{
+    await app.Services.UpdateDatabaseAsync();
+}
 
 // Configure the HTTP request pipeline.
 // In Development, ASP.NET Core adds its detailed exception page by itself. Everywhere else, unhandled
