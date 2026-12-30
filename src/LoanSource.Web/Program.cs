@@ -3,6 +3,7 @@ using LoanSource.Infrastructure;
 using LoanSource.Infrastructure.Persistence;
 using LoanSource.Web.Configuration;
 using LoanSource.Web.Controllers;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -57,8 +58,16 @@ app.MapControllerRoute(
     pattern: "Dashboard",
     defaults: new { controller = "Home", action = "Index" });
 
-// Returns only the overall status, so it is safe to call without signing in. See Docs/HealthChecks.md.
-app.MapHealthChecks("/health");
+// Both return only the overall status, so they are safe to call without signing in. See Docs/HealthChecks.md.
+// The first shows whether the application is running, the second whether what it depends on works too.
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    Predicate = check => !check.Tags.Contains(HealthCheckTags.Ready)
+});
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains(HealthCheckTags.Ready)
+});
 
 app.Run();
 

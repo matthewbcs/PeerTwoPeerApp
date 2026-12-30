@@ -31,7 +31,7 @@ public class HealthCheckTests
     public async Task FailingCheck_IsUnhealthyWithoutDetails(string environment)
     {
         using var factory = CreateApp(environment, services => services.AddHealthChecks()
-            .AddCheck("database", () => throw new InvalidOperationException("Server=internal-server")));
+            .AddCheck("failing", () => throw new InvalidOperationException("Server=internal-server")));
         using var client = factory.CreateClient();
 
         using var response = await client.GetAsync("/health");
@@ -40,10 +40,41 @@ public class HealthCheckTests
         Assert.Equal("Unhealthy", await response.Content.ReadAsStringAsync());
     }
 
-    private static WebApplicationFactory<Program> CreateApp(string environment, Action<IServiceCollection>? configureServices = null) =>
+    [Theory]
+    [InlineData("Production", UnreachableServer)]
+    [InlineData("Development", UnreachableServer)]
+    [InlineData("Production", "")]
+    [InlineData("Development", "")]
+    public async Task UnavailableDatabase_IsNotReadyButStillRunning(string environment, string connectionString)
+    {
+        using var factory = CreateApp(environment, connectionString: connectionString);
+        using var client = factory.CreateClient();
+
+        using var ready = await client.GetAsync("/health/ready");
+        using var running = await client.GetAsync("/health");
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, ready.StatusCode);
+        Assert.Equal("text/plain", ready.Content.Headers.ContentType?.MediaType);
+        Assert.True(ready.Headers.CacheControl?.NoStore);
+        // The whole body, so no server name, password or error detail can be in it.
+        Assert.Equal("Unhealthy", await ready.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.OK, running.StatusCode);
+    }
+
+    // Nothing listens on port 1, so the connection is refused at once.
+    private const string UnreachableServer =
+        "Server=127.0.0.1,1;Database=Secret;User ID=someone;Password=not-a-real-one;Connect Timeout=1";
+
+    private static WebApplicationFactory<Program> CreateApp(
+        string environment, Action<IServiceCollection>? configureServices = null, string? connectionString = null) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment(environment);
+            if (connectionString is not null)
+            {
+                builder.UseSetting("ConnectionStrings:DefaultConnection", connectionString);
+            }
+
             builder.ConfigureTestServices(services => configureServices?.Invoke(services));
         });
 }

@@ -33,6 +33,10 @@ public static class DependencyInjection
 
         services.AddScoped<RoleSeeder>();
 
+        // The timeout keeps the answer quick when the server does not respond. See Docs/HealthChecks.md.
+        services.AddHealthChecks().AddCheck<DatabaseHealthCheck>(
+            "database", tags: [HealthCheckTags.Ready], timeout: TimeSpan.FromSeconds(5));
+
         return services;
     }
 

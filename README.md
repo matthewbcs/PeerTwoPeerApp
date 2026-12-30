@@ -52,6 +52,7 @@ If the browser warns about the certificate, run `dotnet dev-certs https --trust`
 browser. To run without HTTPS, use `--launch-profile http` and open <http://localhost:5215>.
 
 To check that the application is running, open <https://localhost:7056/health>. It answers `Healthy`.
+<https://localhost:7056/health/ready> does the same when the database works too.
 
 ## The database
 
@@ -85,7 +86,7 @@ requests to it, so they need no running site or browser.
 | `DatabaseStartupTests` | The application updates the database at startup in development only |
 | `DependencyInjectionTests` | The services are registered in the real application |
 | `ErrorHandlingTests` | Errors are logged once, and users never see exception details |
-| `HealthCheckTests` | `/health` reports healthy and unhealthy correctly |
+| `HealthCheckTests` | `/health` and `/health/ready` report healthy and unhealthy correctly |
 | `HomeControllerTests` | The dashboard controller passes its data to the view |
 | `IdentityConfigurationTests` | User accounts use the application's database and the expected rules |
 | `MigrationTests` | The migrations are up to date with the entities |
