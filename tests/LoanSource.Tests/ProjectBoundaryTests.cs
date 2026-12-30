@@ -32,4 +32,15 @@ public class ProjectBoundaryTests
 
         Assert.DoesNotContain(used, name => name.StartsWith("Microsoft.EntityFrameworkCore"));
     }
+
+    [Theory]
+    [InlineData("LoanSource.Domain")]
+    [InlineData("LoanSource.Application")]
+    [InlineData("LoanSource.Web")]
+    public void OnlyInfrastructure_UsesMailKit(string project)
+    {
+        var used = Assembly.Load(project).GetReferencedAssemblies().Select(reference => reference.Name!);
+
+        Assert.DoesNotContain(used, name => name is "MailKit" or "MimeKit" or "MimeKit.Core");
+    }
 }

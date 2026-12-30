@@ -34,11 +34,12 @@ The environment comes from `ASPNETCORE_ENVIRONMENT`. Visual Studio sets it to `D
 | `Application:Name` | Yes | Product name in page titles, the sidebar and the dashboard welcome |
 | `ConnectionStrings:DefaultConnection` | When the database is used | The SQL Server database. See [Database connection](#database-connection) |
 | `Database:UpdateOnStartup` | No | Creates and updates the database when the application starts. Only works in `Development`. See [Database tables](Database.md) |
+| `Smtp:*` | When an email is sent | The email server and sender address. See [Email](Email.md) |
 | `Logging:LogLevel:*` | No | How much is logged for each category |
 | `Logging:Console:*` | No | How console log entries are written. See [Logging and errors](Logging.md) |
 | `AllowedHosts` | No | Host names the application answers to. Replace `*` with the real host name when deploying |
 
-The application does not need any secrets on a machine that uses SQL Server Express with Windows sign-in.
+The application does not need any secrets on a machine that uses SQL Server Express with Windows sign-in. On a server, `Smtp:Password` is a secret.
 
 ## Database connection
 
@@ -123,7 +124,8 @@ export Application__Name="LoanSource Test"
 1. Add it to an options class such as `ApplicationOptions`, with validation attributes and a message
    that names the setting. Never include the value of a secret in the message.
 2. For a new section, register the class in `Program.cs` with `ValidateDataAnnotations()` and
-   `ValidateOnStart()`.
+   `ValidateOnStart()`. Leave out `ValidateOnStart()` if the application must run without the section, as
+   `SmtpOptions` does.
 3. If it is not a secret, add a default to `appsettings.json`. If it is a secret, leave it out of every
    `appsettings` file.
 4. Add it to the table above.

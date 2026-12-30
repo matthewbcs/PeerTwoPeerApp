@@ -1,3 +1,5 @@
+using LoanSource.Application.Email;
+using LoanSource.Infrastructure.Email;
 using LoanSource.Infrastructure.Identity;
 using LoanSource.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -13,8 +15,8 @@ public static class DependencyInjection
     public const string ConnectionStringName = "DefaultConnection";
 
     /// <summary>
-    /// Registers implementations that reach outside the application, such as the database, user accounts
-    /// and the system clock.
+    /// Registers implementations that reach outside the application, such as the database, user accounts,
+    /// email and the system clock.
     /// External providers belong here when they are added.
     /// </summary>
     public static IServiceCollection AddInfrastructure(this IServiceCollection services)
@@ -32,6 +34,12 @@ public static class DependencyInjection
             .AddDefaultTokenProviders();
 
         services.AddScoped<RoleSeeder>();
+
+        // Checked when an email is sent, not at startup, so the application runs without an email provider.
+        services.AddOptions<SmtpOptions>()
+            .BindConfiguration(SmtpOptions.SectionName)
+            .ValidateDataAnnotations();
+        services.AddSingleton<IEmailSender, SmtpEmailSender>();
 
         // The timeout keeps the answer quick when the server does not respond. See Docs/HealthChecks.md.
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>(

@@ -62,6 +62,11 @@ new changes to them. It also adds the Borrower, Investor and Admin roles. Your d
 [Database tables](Docs/Database.md) explains how to check the result, what to do if it fails, and how to change
 the tables.
 
+## Email
+
+No page sends an email yet. When one does, a free tool on your machine can catch the emails and show them, so you
+do not need an email account. [Email](Docs/Email.md) explains how to set it up.
+
 ## Settings and secrets
 
 The application runs with the settings in the repository, and needs no secrets yet. When you do need
@@ -90,11 +95,13 @@ requests to it, so they need no running site or browser.
 | `HealthCheckTests` | `/health` and `/health/ready` report healthy and unhealthy correctly |
 | `DatabaseIntegrationTests` | The tables and profile rules work in a real SQL Server |
 | `IdentityIntegrationTests` | User accounts and roles work in a real SQL Server |
+| `EmailConfigurationTests` | The email settings are only needed when an email is sent, and hold no secrets |
 | `HomeControllerTests` | The dashboard controller passes its data to the view |
 | `IdentityConfigurationTests` | User accounts use the application's database and the expected rules |
 | `MigrationTests` | The migrations are up to date with the entities |
 | `ProfileModelTests` | Borrower and investor profiles are mapped to the expected tables |
 | `ProjectBoundaryTests` | Each project only uses the projects it is allowed to |
+| `SmtpEmailSenderTests` | Emails reach a test email server, and failures reveal nothing private |
 | `RoleSeederTests` | Missing roles are created once, and a failure is reported |
 
 The two integration test classes create a temporary database and delete it afterwards. They never use your own.
@@ -114,7 +121,7 @@ name is not `LoanSource`, remove `Application:Name` from your User Secrets. The 
 | Project | Contains |
 | --- | --- |
 | `src/LoanSource.Web` | Controllers, views, settings and startup |
-| `src/LoanSource.Infrastructure` | Code that reaches outside the application, such as the database, user accounts and the system clock |
+| `src/LoanSource.Infrastructure` | Code that reaches outside the application, such as the database, user accounts, email and the system clock |
 | `src/LoanSource.Application` | Use cases and application services |
 | `src/LoanSource.Domain` | Business entities and rules. Borrower and investor profiles so far |
 | `tests/LoanSource.Tests` | All automated tests |
@@ -127,6 +134,7 @@ Application directly.
 - [Settings and secrets](Docs/Configuration.md)
 - [Database tables](Docs/Database.md)
 - [User accounts](Docs/Identity.md)
+- [Email](Docs/Email.md)
 - [Logging and errors](Docs/Logging.md)
 - [Health checks](Docs/HealthChecks.md)
 - [Integration tests](Docs/IntegrationTests.md)
