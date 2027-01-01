@@ -1,7 +1,7 @@
 # Integration tests
 
 The tests in `tests/LoanSource.Tests/Integration` use a real SQL Server. They check the tables, the profile rules,
-user accounts, the roles and `/health/ready`.
+user accounts, registration, the roles and `/health/ready`.
 
 They never use your `LoanSource` database. Each run creates a database named `LoanSource_Tests_` followed by a
 random ID, and deletes it at the end.

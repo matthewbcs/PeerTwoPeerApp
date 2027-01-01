@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace LoanSource.Tests;
 
-/// <summary>Fills in the sign-in and sign-out forms as a browser would, with cookies and antiforgery tokens.</summary>
+/// <summary>Fills in the registration, sign-in and sign-out forms as a browser would, with cookies and antiforgery tokens.</summary>
 public sealed class SignInBrowser(WebApplicationFactory<Program> factory) : IDisposable
 {
     public HttpClient Client { get; } =
@@ -30,6 +30,20 @@ public sealed class SignInBrowser(WebApplicationFactory<Program> factory) : IDis
             new("__RequestVerificationToken", TokenIn(html))
         ]));
     }
+
+    /// <param name="extra">Fields that the form does not have, as someone could add them by hand.</param>
+    public async Task<HttpResponseMessage> RegisterAsync(
+        string accountType, string email, string password, string? confirm = null,
+        params KeyValuePair<string, string>[] extra) =>
+        await Client.PostAsync("/Account/Register", new FormUrlEncodedContent(
+        [
+            new("AccountType", accountType),
+            new("Email", email),
+            new("Password", password),
+            new("ConfirmPassword", confirm ?? password),
+            new("__RequestVerificationToken", TokenIn(await GetHtmlAsync("/Account/Register"))),
+            .. extra
+        ]));
 
     public async Task<HttpResponseMessage> SignOutAsync() =>
         await Client.PostAsync("/Account/Logout", new FormUrlEncodedContent(

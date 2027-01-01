@@ -30,7 +30,7 @@ public sealed class SignInTests : IAsyncLifetime
 
     public Task InitializeAsync() => WithUsersAsync(async users =>
     {
-        var user = new ApplicationUser { UserName = Email, Email = Email };
+        var user = new ApplicationUser { UserName = Email, Email = Email, EmailConfirmed = true };
         Assert.True((await users.CreateAsync(user, Password)).Succeeded);
     });
 
@@ -75,12 +75,14 @@ public sealed class SignInTests : IAsyncLifetime
     {
         const string locked = "locked@example.com";
         const string noPassword = "no-password@example.com";
+        const string unconfirmed = "unconfirmed@example.com";
         await WithUsersAsync(async users =>
         {
-            var user = new ApplicationUser { UserName = locked, Email = locked };
+            var user = new ApplicationUser { UserName = locked, Email = locked, EmailConfirmed = true };
             await users.CreateAsync(user, Password);
             await users.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddMinutes(5));
-            await users.CreateAsync(new ApplicationUser { UserName = noPassword, Email = noPassword });
+            await users.CreateAsync(new ApplicationUser { UserName = noPassword, Email = noPassword, EmailConfirmed = true });
+            await users.CreateAsync(new ApplicationUser { UserName = unconfirmed, Email = unconfirmed }, Password);
         });
 
         var wrongPassword = await FailAsync(Email, "Wrong-1");
@@ -89,6 +91,7 @@ public sealed class SignInTests : IAsyncLifetime
         Assert.Equal(wrongPassword, await FailAsync("nobody@example.com", Password));
         Assert.Equal(wrongPassword, await FailAsync(locked, Password));
         Assert.Equal(wrongPassword, await FailAsync(noPassword, Password));
+        Assert.Equal(wrongPassword, await FailAsync(unconfirmed, Password));
 
         // Returns the page without the values that differ in every request.
         async Task<string> FailAsync(string email, string password)

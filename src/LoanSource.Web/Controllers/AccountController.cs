@@ -1,3 +1,4 @@
+using LoanSource.Application.Accounts;
 using LoanSource.Infrastructure.Identity;
 using LoanSource.Web.Models;
 using Microsoft.AspNetCore.Identity;
@@ -7,12 +8,14 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace LoanSource.Web.Controllers;
 
-/// <summary>Signs people in and out. The action names match the paths that Identity's cookie uses by default.</summary>
-public class AccountController(SignInManager<ApplicationUser> signInManager) : Controller
+/// <summary>Creates accounts, and signs people in and out. The action names match the paths that Identity's cookie uses by default.</summary>
+public class AccountController(
+    SignInManager<ApplicationUser> signInManager, IAccountRegistration registration) : Controller
 {
     /// <summary>The only message for a failed sign-in, so that it never tells which accounts exist.</summary>
     public const string SignInFailed =
         "We could not sign you in. Check your email address and password. " +
+        "If you have just registered, confirm your email address first. " +
         "After several failed attempts, wait a few minutes before you try again.";
 
     // Checked when there is no real password to check, so that the answer takes as long as for a wrong password.
@@ -48,6 +51,54 @@ public class AccountController(SignInManager<ApplicationUser> signInManager) : C
         return View(model);
     }
 
+    [HttpGet]
+    public IActionResult Register()
+    {
+        if (signInManager.IsSignedIn(User))
+        {
+            return RedirectAfterSignIn(null);
+        }
+
+        return View(new RegisterViewModel());
+    }
+
+    [HttpPost]
+    [ReloadOnInvalidAntiforgeryToken(nameof(Register))]
+    public async Task<IActionResult> Register(RegisterViewModel model, CancellationToken cancellationToken)
+    {
+        if (signInManager.IsSignedIn(User))
+        {
+            return RedirectAfterSignIn(null);
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var result = await registration.RegisterAsync(
+            model.AccountType!.Value, model.Email, model.Password, cancellationToken);
+
+        switch (result.Status)
+        {
+            case RegistrationStatus.PasswordRejected:
+                // The page shows one message per field.
+                ModelState.AddModelError(nameof(model.Password), string.Join(" ", result.PasswordErrors));
+                return View(model);
+
+            case RegistrationStatus.EmailRejected:
+                ModelState.AddModelError(nameof(model.Email), "This email address cannot be used. Enter another one.");
+                return View(model);
+
+            default:
+                // The same answer for an address that is in use, so that it never tells which accounts exist.
+                return RedirectToAction(nameof(Registered));
+        }
+    }
+
+    [HttpGet]
+    public IActionResult Registered() => View();
+
     [HttpPost]
     [ReloadOnInvalidAntiforgeryToken]
     public async Task<IActionResult> Logout()
@@ -63,7 +114,7 @@ public class AccountController(SignInManager<ApplicationUser> signInManager) : C
         var user = await users.FindByEmailAsync(email);
 
         // Identity does not check the password in these cases, which would make the answer noticeably faster.
-        if (user?.PasswordHash is null || await users.IsLockedOutAsync(user))
+        if (user?.PasswordHash is null || !await signInManager.CanSignInAsync(user) || await users.IsLockedOutAsync(user))
         {
             users.PasswordHasher.VerifyHashedPassword(user ?? new ApplicationUser(), UnusedPasswordHash, password);
             return false;
@@ -80,15 +131,15 @@ public class AccountController(SignInManager<ApplicationUser> signInManager) : C
 
     /// <summary>
     /// A form goes out of date when the person signs in or out in another tab. This refuses it as usual, but
-    /// shows the sign-in page, or the dashboard when signed in, instead of an empty error page.
+    /// opens the given page, or the dashboard when signed in, instead of an empty error page.
     /// </summary>
-    private sealed class ReloadOnInvalidAntiforgeryTokenAttribute : Attribute, IAlwaysRunResultFilter
+    private sealed class ReloadOnInvalidAntiforgeryTokenAttribute(string action = nameof(Login)) : Attribute, IAlwaysRunResultFilter
     {
         public void OnResultExecuting(ResultExecutingContext context)
         {
             if (context.Result is IAntiforgeryValidationFailedResult)
             {
-                context.Result = new RedirectToActionResult(nameof(Login), "Account", null);
+                context.Result = new RedirectToActionResult(action, "Account", null);
             }
         }
 

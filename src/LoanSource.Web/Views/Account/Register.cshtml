@@ -1,0 +1,49 @@
+@model RegisterViewModel
+@{
+    Layout = "_AccountLayout";
+    ViewData["Title"] = "Create an account";
+
+    string? Invalid(string field) =>
+        ViewData.ModelState.GetFieldValidationState(field) == ModelValidationState.Invalid ? "true" : null;
+}
+
+<h1>Create an account</h1>
+
+@* The server checks the fields, so that every message looks the same. *@
+<form class="form" asp-action="Register" method="post" novalidate>
+    <fieldset class="field choices" aria-describedby="account-type-error">
+        <legend>What do you want to do?</legend>
+        <label class="choice">
+            <input asp-for="AccountType" type="radio" value="@AccountType.Borrower" id="account-type-borrower" />
+            <span><strong>Borrow</strong> Open a borrower account</span>
+        </label>
+        <label class="choice">
+            <input asp-for="AccountType" type="radio" value="@AccountType.Investor" id="account-type-investor" />
+            <span><strong>Invest</strong> Open an investor account</span>
+        </label>
+        <span class="field__error" id="account-type-error" asp-validation-for="AccountType"></span>
+    </fieldset>
+
+    <div class="field">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" autocomplete="username" aria-invalid="@Invalid("Email")" aria-describedby="email-error" />
+        <span class="field__error" id="email-error" asp-validation-for="Email"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="Password"></label>
+        <input asp-for="Password" autocomplete="new-password" aria-invalid="@Invalid("Password")" aria-describedby="password-hint password-error" />
+        <span class="field__hint" id="password-hint">At least 6 characters, with an upper-case letter, a lower-case letter, a digit and a symbol.</span>
+        <span class="field__error" id="password-error" asp-validation-for="Password"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="ConfirmPassword"></label>
+        <input asp-for="ConfirmPassword" autocomplete="new-password" aria-invalid="@Invalid("ConfirmPassword")" aria-describedby="confirm-password-error" />
+        <span class="field__error" id="confirm-password-error" asp-validation-for="ConfirmPassword"></span>
+    </div>
+
+    <button class="button" type="submit">Create account</button>
+</form>
+
+<p>Already have an account? <a asp-action="Login">Sign in</a></p>

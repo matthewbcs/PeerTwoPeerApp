@@ -2,7 +2,8 @@
 
 LoanSource is an ASP.NET Core MVC application on .NET 10. So far it contains the application foundation:
 the page layout, settings, logging, error handling, health checks, the database tables for user accounts, and
-pages to sign in and out. The dashboard shows sample data, and there is no page to create an account yet.
+pages to create an account and sign in and out. The dashboard shows sample data. New accounts need a confirmed
+email address to sign in, and the confirmation email does not exist yet. See [User accounts](Docs/Identity.md#creating-an-account).
 
 ## What you need
 
@@ -12,7 +13,7 @@ pages to sign in and out. The dashboard shows sample data, and there is no page 
 - Optional: Visual Studio 2026 (version 18.0 or later), with the **ASP.NET and web development** workload.
   Visual Studio 2022 does not support .NET 10.
 
-- SQL Server Express 2025, installed as the default instance. Only signing in needs it so far. The application is set up to
+- SQL Server Express 2025, installed as the default instance. Only creating an account and signing in need it so far. The application is set up to
   connect to it with your Windows account. See
   [Database connection](Docs/Configuration.md#database-connection) to use a named instance.
 
@@ -103,9 +104,11 @@ requests to it, so they need no running site or browser.
 | `ProjectBoundaryTests` | Each project only uses the projects it is allowed to |
 | `SmtpEmailSenderTests` | Emails reach a test email server, and failures reveal nothing private |
 | `SignInTests` | People can sign in and out, and a failed sign-in never shows whether an account exists |
+| `RegistrationTests` | The registration page checks its input, refuses Admin, and never shows whether an account exists |
+| `RegistrationIntegrationTests` | Registration saves the user, role and profile together in a real SQL Server, or nothing |
 | `RoleSeederTests` | Missing roles are created once, and a failure is reported |
 
-The two integration test classes create a temporary database and delete it afterwards. They never use your own.
+The three integration test classes create a temporary database and delete it afterwards. They never use your own.
 See [Integration tests](Docs/IntegrationTests.md).
 
 To run one class:

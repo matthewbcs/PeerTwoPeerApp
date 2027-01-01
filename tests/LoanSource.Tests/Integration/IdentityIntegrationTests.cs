@@ -80,7 +80,8 @@ public class IdentityIntegrationTests(TestDatabase database)
     {
         const string password = "Test-only-1";
         var email = $"{Guid.NewGuid():N}@example.com";
-        await WithUsersAsync(users => users.CreateAsync(new ApplicationUser { UserName = email, Email = email }, password));
+        await WithUsersAsync(users => users.CreateAsync(
+            new ApplicationUser { UserName = email, Email = email, EmailConfirmed = true }, password));
         using var browser = new SignInBrowser(database.Application);
 
         using var refused = await browser.SignInAsync(email, "Wrong-1");

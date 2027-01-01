@@ -1,3 +1,4 @@
+using LoanSource.Application.Accounts;
 using LoanSource.Application.Email;
 using LoanSource.Infrastructure.Email;
 using LoanSource.Infrastructure.Identity;
@@ -28,12 +29,19 @@ public static class DependencyInjection
             options.UseSqlServer(GetConnectionString(provider.GetRequiredService<IConfiguration>())));
 
         // Identity's defaults cover password rules, lockout, password hashing and the sign-in cookie.
-        // Unique email addresses are the only rule that is not on by default. See Docs/Identity.md.
-        services.AddIdentity<ApplicationUser, IdentityRole>(options => options.User.RequireUniqueEmail = true)
+        // The rules set here are the ones that differ from them. See Docs/Identity.md.
+        services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                // The user name is the email address. Identity's default refuses some, such as o'brien@example.com.
+                options.User.AllowedUserNameCharacters = "";
+                options.SignIn.RequireConfirmedEmail = true;
+            })
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
 
         services.AddScoped<RoleSeeder>();
+        services.AddScoped<IAccountRegistration, AccountRegistration>();
 
         // Checked when an email is sent, not at startup, so the application runs without an email provider.
         services.AddOptions<SmtpOptions>()

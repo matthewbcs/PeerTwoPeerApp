@@ -3,7 +3,7 @@
 LoanSource uses [ASP.NET Core Identity](https://learn.microsoft.com/aspnet/core/security/authentication/identity)
 for accounts, passwords and roles. Do not add another password table or hash passwords yourself.
 
-People can sign in and out, but there is no registration page yet, and every page is open to everyone. To create the tables on
+People can create an account, and sign in and out. Every page is still open to everyone. To create the tables on
 your machine, see [Database tables](Database.md).
 
 ## Where things are
@@ -15,19 +15,38 @@ your machine, see [Database tables](Database.md).
 | Borrower and investor profiles | `src/LoanSource.Domain/Profiles`, mapped in `src/LoanSource.Infrastructure/Persistence/Configurations` |
 | Role names, `RoleNames` | `src/LoanSource.Application/Accounts` |
 | Creating the roles, `RoleSeeder` | `src/LoanSource.Infrastructure/Identity` |
-| Registration and rules | `AddInfrastructure` in `src/LoanSource.Infrastructure/DependencyInjection.cs` |
-| Signing in and out, `AccountController` | `src/LoanSource.Web/Controllers`, with its pages in `Views/Account` |
+| Creating accounts, `IAccountRegistration` | `src/LoanSource.Application/Accounts`, implemented in `src/LoanSource.Infrastructure/Identity` |
+| Setup and rules | `AddInfrastructure` in `src/LoanSource.Infrastructure/DependencyInjection.cs` |
+| The account pages, `AccountController` | `src/LoanSource.Web/Controllers`, with its pages in `Views/Account` |
 | Authentication and authorization middleware | `src/LoanSource.Web/Program.cs` |
 
 A user's ID is a string, stored as `nvarchar(450)`. Code in `LoanSource.Domain` cannot use
 `ApplicationUser`, so it refers to a user by that ID.
+
+## Creating an account
+
+The registration page is `/Account/Register`. It asks for an account type, an email address and a password.
+
+- `AccountRegistration` saves the user, one role and the matching profile in one transaction. If any step fails,
+  nothing is saved.
+- People can only choose from `AccountType`, which has no Admin. Never add it there.
+- An email address that is in use gets the same page as a new one, and the existing account is not changed. Keep it
+  that way, because a different answer would show which email addresses are registered.
+- A new account cannot sign in until its email address is confirmed. The application does not send the
+  confirmation email yet; KAN-23 adds it.
+
+Until then, confirm an account on your own machine in SQL Server Management Studio:
+
+```sql
+UPDATE LoanSource.dbo.AspNetUsers SET EmailConfirmed = 1 WHERE Email = 'you@example.com';
+```
 
 ## Signing in and out
 
 The sign-in page is `/Account/Login`. A page with `[Authorize]` sends people there and back again afterwards.
 Without a page to go back to, they go to the dashboard. An address on another site is ignored.
 
-- Every failed sign-in shows the same message, including for a locked account. Keep it that way, and do not add
+- Every failed sign-in shows the same message, including for a locked or unconfirmed account. Keep it that way, and do not add
   a check that answers faster when there is no account, because both would show which email addresses are registered.
 - Signing in lasts until the browser closes, or for 14 days without a visit if it stays open.
 - Signing out deletes the cookie in that browser. Other devices stay signed in. The server keeps no list of
@@ -37,7 +56,7 @@ Without a page to go back to, they go to the dashboard. An address on another si
 Every POST, PUT, PATCH and DELETE in the application needs an antiforgery token. The filter is in `Program.cs`. A
 form with `asp-action` includes the token by itself.
 
-New pages for people who are not signed in, such as registration, can use the `_AccountLayout` layout.
+New pages for people who are not signed in can use the `_AccountLayout` layout.
 
 ## Profiles
 
@@ -46,14 +65,15 @@ table. For now a profile holds only the user's ID and when it was created and la
 adds the rest.
 
 - The user's ID is the profile's primary key, so a user cannot have two profiles of the same type.
-- The database does not stop a user from having one profile of each type. Registration has to create only one.
+- The database does not stop a user from having one profile of each type. Registration creates only one.
 - An account cannot be deleted while it has a profile. Delete the profile first.
 - The database sets `CreatedAtUtc`. Code that changes a profile sets `UpdatedAtUtc`.
 
 ## Roles
 
 There are three roles: `Borrower`, `Investor` and `Admin`. In code, use the constants in `RoleNames`, for example
-`[Authorize(Roles = RoleNames.Admin)]`. No page checks a role yet, and no account is given one.
+`[Authorize(Roles = RoleNames.Admin)]`. Registration gives an account
+`Borrower` or `Investor`. Nothing gives an account `Admin`, and no page checks a role yet.
 
 After the application updates the database at startup, `RoleSeeder` creates the roles that are missing. It leaves
 existing roles alone and never creates an account. Like the database update, this only happens in `Development`.
@@ -67,15 +87,18 @@ one, with its users, in the database.
 
 ## Rules
 
-These are Identity's defaults, except for the unique email address:
+These are Identity's defaults, except for the first three:
 
 | Rule | Value |
 | --- | --- |
 | Email address | Each account needs its own |
+| Signing in | Only after the email address is confirmed |
+| User name | The email address, so every character is allowed |
 | Password | At least 6 characters, with an upper-case letter, a lower-case letter, a digit and a symbol |
 | Lockout | 5 minutes after 5 wrong passwords |
 
 `AccountController` passes `lockoutOnFailure: true` to `PasswordSignInAsync`. Without it, wrong passwords are not
 counted.
 
-Identity checks for unique email addresses in code. The database does not enforce it.
+Identity checks for unique email addresses in code. The database only enforces it through
+the user name, which registration sets to the email address.

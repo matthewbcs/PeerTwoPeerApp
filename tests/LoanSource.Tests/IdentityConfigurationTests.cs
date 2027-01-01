@@ -66,6 +66,8 @@ public sealed class IdentityConfigurationTests : IDisposable
         var options = Services.GetRequiredService<IOptions<IdentityOptions>>().Value;
 
         Assert.True(options.User.RequireUniqueEmail);
+        Assert.Empty(options.User.AllowedUserNameCharacters);
+        Assert.True(options.SignIn.RequireConfirmedEmail);
 
         Assert.Equal(6, options.Password.RequiredLength);
         Assert.True(options.Password.RequireUppercase);
