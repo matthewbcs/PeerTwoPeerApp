@@ -1,14 +1,21 @@
+@inject IAuthorizationService Authorization
 @{
-    var items = new (string Controller, string Title, string Icon)[]
+    // A link only shows to people who can open the page. The rule on the controller is what protects the page, so
+    // use the same one here. Without a rule, everyone who is signed in can open it.
+    var items = new (string Controller, string Title, string Icon, string? Policy)[]
     {
-        ("Home", "Dashboard", "home"),
-        ("Borrowers", "Borrowers", "users"),
-        ("Investors", "Investors", "user"),
-        ("LoanRequests", "Loan Requests", "document"),
-        ("Offers", "Offers", "tag"),
-        ("Repayments", "Repayments", "calendar"),
-        ("Admin", "Admin", "settings"),
+        ("Home", "Dashboard", "home", null),
+        ("Borrowers", "Borrowers", "users", AccessPolicies.Borrower),
+        ("Investors", "Investors", "user", AccessPolicies.Investor),
+        ("LoanRequests", "Loan Requests", "document", AccessPolicies.Lending),
+        ("Offers", "Offers", "tag", AccessPolicies.Lending),
+        ("Repayments", "Repayments", "calendar", AccessPolicies.Lending),
+        ("Admin", "Admin", "settings", AccessPolicies.Admin),
     };
+
+    async Task<bool> CanOpenAsync(string? policy) =>
+        User.Identity?.IsAuthenticated == true
+        && (policy is null || (await Authorization.AuthorizeAsync(User, policy)).Succeeded);
 
     bool IsCurrent(string controller) =>
         string.Equals(ViewContext.RouteData.Values["controller"] as string, controller, StringComparison.OrdinalIgnoreCase)
@@ -29,6 +36,11 @@
         <ul class="nav">
             @foreach (var item in items)
             {
+                if (!await CanOpenAsync(item.Policy))
+                {
+                    continue;
+                }
+
                 <li>
                     <a class="nav__link" asp-controller="@item.Controller" asp-action="Index" aria-current="@(IsCurrent(item.Controller) ? "page" : null)">
                         <partial name="_Icon" model="item.Icon" />
@@ -38,5 +50,5 @@
             }
         </ul>
     </nav>
-    <p class="sidebar__note">Development preview. Every page is open, even without signing in.</p>
+    <p class="sidebar__note">Development preview.</p>
 </aside>

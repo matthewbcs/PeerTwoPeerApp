@@ -22,7 +22,7 @@ public class EmailConfigurationTests
             builder.UseSetting("Smtp:FromAddress", "");
         });
         using var client = factory.CreateClient();
-        using var response = await client.GetAsync("/");
+        using var response = await client.GetAsync("/health");
         response.EnsureSuccessStatusCode();
 
         var sender = factory.Services.GetRequiredService<IEmailSender>();

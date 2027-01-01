@@ -1,4 +1,5 @@
 using System.Reflection;
+using LoanSource.Application.Accounts;
 using LoanSource.Web.Configuration;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration.UserSecrets;
@@ -29,7 +30,7 @@ public class ConfigurationTests
     {
         using var factory = new WebApplicationFactory<Program>()
             .WithWebHostBuilder(builder => builder.UseSetting("Application:Name", "Renamed"));
-        using var client = factory.CreateClient();
+        using var client = factory.CreateClientSignedInAs(RoleNames.Borrower);
 
         var html = await client.GetStringAsync("/");
 

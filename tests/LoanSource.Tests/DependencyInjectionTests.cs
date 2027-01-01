@@ -1,3 +1,4 @@
+using LoanSource.Application.Accounts;
 using LoanSource.Application.SystemInformation;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,7 +22,7 @@ public class DependencyInjectionTests(WebApplicationFactory<Program> factory)
     [Fact]
     public async Task HomePage_ShowsDataFromExampleService()
     {
-        using var client = factory.CreateClient();
+        using var client = factory.CreateClientSignedInAs(RoleNames.Borrower);
 
         var html = await client.GetStringAsync("/");
 

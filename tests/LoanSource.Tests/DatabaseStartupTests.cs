@@ -1,10 +1,11 @@
 using System.Data.Common;
+using LoanSource.Application.Accounts;
 using LoanSource.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -32,7 +33,7 @@ public class DatabaseStartupTests
                 options => options.AddInterceptors(connections)));
         });
 
-        using var client = factory.CreateClient();
+        using var client = factory.CreateClientSignedInAs(RoleNames.Borrower);
         using var response = await client.GetAsync("/");
 
         // The dashboard opens even when the update fails.

@@ -49,7 +49,7 @@ public class RegistrationIntegrationTests(TestDatabase database)
         using var registered = await browser.RegisterAsync("Borrower", email, Password);
 
         using var refused = await browser.SignInAsync(email, Password);
-        Assert.DoesNotContain(email, await browser.GetHtmlAsync("/"));
+        await browser.AssertSignedOutAsync();
 
         var link = RecordingEmailSender.LinkIn(await database.Emails.WaitForAsync(email));
         using var confirmed = await browser.ConfirmEmailAsync(link);
@@ -61,6 +61,11 @@ public class RegistrationIntegrationTests(TestDatabase database)
 
         using var signedIn = await browser.SignInAsync(email, Password);
         Assert.Contains(email, await browser.GetHtmlAsync("/"));
+
+        // The role saved at registration decides which pages open.
+        Assert.Contains(email, await browser.GetHtmlAsync("/Borrowers"));
+        using var investors = await browser.Client.GetAsync("/Investors");
+        Assert.Contains("/Account/AccessDenied", SignInBrowser.RedirectOf(investors));
     }
 
     [SqlServerFact]
@@ -88,7 +93,7 @@ public class RegistrationIntegrationTests(TestDatabase database)
         Assert.Contains("This link does not work", await again.Content.ReadAsStringAsync());
 
         using var oldPassword = await browser.SignInAsync(email, Password);
-        Assert.DoesNotContain(email, await browser.GetHtmlAsync("/"));
+        await browser.AssertSignedOutAsync();
         using var signedIn = await browser.SignInAsync(email, newPassword);
         Assert.Contains(email, await browser.GetHtmlAsync("/"));
     }

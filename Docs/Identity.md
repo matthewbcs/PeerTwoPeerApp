@@ -3,7 +3,8 @@
 LoanSource uses [ASP.NET Core Identity](https://learn.microsoft.com/aspnet/core/security/authentication/identity)
 for accounts, passwords and roles. Do not add another password table or hash passwords yourself.
 
-People can create an account, confirm its email address, reset a forgotten password, and sign in and out. Every page is still open to everyone. To create the tables on
+People can create an account, confirm its email address, reset a forgotten password, and sign in and out.
+The account's role decides [which pages it can open](#who-can-open-which-page). To create the tables on
 your machine, see [Database tables](Database.md).
 
 ## Where things are
@@ -18,6 +19,7 @@ your machine, see [Database tables](Database.md).
 | Creating accounts, `IAccountRegistration` | `src/LoanSource.Application/Accounts`, implemented in `src/LoanSource.Infrastructure/Identity` |
 | Confirming email addresses, `IEmailConfirmation` | `src/LoanSource.Application/Accounts`, implemented in `src/LoanSource.Infrastructure/Identity` |
 | Resetting passwords, `IPasswordReset` | `src/LoanSource.Application/Accounts`, implemented in `src/LoanSource.Infrastructure/Identity` |
+| Access rules for pages, `AccessPolicies` | `src/LoanSource.Web/Authorization` |
 | Setup and rules | `AddInfrastructure` in `src/LoanSource.Infrastructure/DependencyInjection.cs` |
 | The account pages, `AccountController` | `src/LoanSource.Web/Controllers`, with its pages in `Views/Account` |
 | Authentication and authorization middleware | `src/LoanSource.Web/Program.cs` |
@@ -76,7 +78,7 @@ keys and logging apply to these links too.
 
 ## Signing in and out
 
-The sign-in page is `/Account/Login`. A page with `[Authorize]` sends people there and back again afterwards.
+The sign-in page is `/Account/Login`. A page that needs sign-in sends people there and back again afterwards.
 Without a page to go back to, they go to the dashboard. An address on another site is ignored.
 
 - Every failed sign-in shows the same message, including for a locked or unconfirmed account. Keep it that way, and do not add
@@ -91,6 +93,33 @@ form with `asp-action` includes the token by itself.
 
 New pages for people who are not signed in can use the `_AccountLayout` layout.
 
+## Who can open which page
+
+| Page | Borrower | Investor | Admin |
+| --- | --- | --- | --- |
+| Dashboard | Yes | Yes | Yes |
+| Borrowers | Yes | No | Yes |
+| Investors | No | Yes | Yes |
+| Loan Requests, Offers, Repayments | Yes | Yes | Yes |
+| Admin | No | No | Yes |
+
+An account without a role can only open the dashboard. Everyone can open the account pages, the error page and the
+health checks.
+
+- The rules are in `AccessPolicies`. A controller uses one with, for example, `[Authorize(AccessPolicies.Borrower)]`.
+- A page without a rule needs sign-in, so a new page is never public by accident. Use `[AllowAnonymous]` only for a
+  page that everyone may see.
+- `AccountController` is public as a whole. Put account pages that need sign-in, such as settings, in another
+  controller, because `[AllowAnonymous]` wins over `[Authorize]`.
+- The sidebar uses the same rules to hide links. That is only for convenience: the rule on the controller protects
+  the page. When you add a page, add its rule in both places.
+- Someone who is not signed in goes to the sign-in page. Someone with the wrong role gets `/Account/AccessDenied`,
+  with status 403.
+- The role is in the sign-in cookie. After a role changes, sign out and in again to use the new one. Until then, the
+  old role can keep working for up to 30 minutes.
+- These rules only look at the role. They do not check that a loan or an offer belongs to the person who opens it, so
+  pages with real data need that check as well.
+
 ## Profiles
 
 An account is a borrower or an investor. `BorrowerProfile` or `InvestorProfile` records which, in its own
@@ -104,9 +133,19 @@ adds the rest.
 
 ## Roles
 
-There are three roles: `Borrower`, `Investor` and `Admin`. In code, use the constants in `RoleNames`, for example
-`[Authorize(Roles = RoleNames.Admin)]`. Registration gives an account
-`Borrower` or `Investor`. Nothing gives an account `Admin`, and no page checks a role yet.
+There are three roles: `Borrower`, `Investor` and `Admin`. In code, use the constants in `RoleNames`, as
+`AccessPolicies` does. Registration gives an account
+`Borrower` or `Investor`. Nothing in the application gives an account `Admin`.
+
+To try the Admin page on your own machine, register an account, confirm its email address, and run this in SQL Server
+Management Studio with your own email address. Then sign out and in again.
+
+```sql
+USE LoanSource;
+INSERT INTO AspNetUserRoles (UserId, RoleId)
+SELECT u.Id, r.Id FROM AspNetUsers u CROSS JOIN AspNetRoles r
+WHERE u.Email = N'you@example.com' AND r.NormalizedName = N'ADMIN';
+```
 
 After the application updates the database at startup, `RoleSeeder` creates the roles that are missing. It leaves
 existing roles alone and never creates an account. Like the database update, this only happens in `Development`.

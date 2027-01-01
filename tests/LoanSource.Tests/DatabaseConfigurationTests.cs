@@ -36,7 +36,7 @@ public class DatabaseConfigurationTests
     {
         using var factory = CreateApp("Production", connectionString);
         using var client = factory.CreateClient();
-        using var response = await client.GetAsync("/");
+        using var response = await client.GetAsync("/health");
         response.EnsureSuccessStatusCode();
 
         using var scope = factory.Services.CreateScope();

@@ -2,6 +2,7 @@ using LoanSource.Application.Accounts;
 using LoanSource.Infrastructure.Identity;
 using LoanSource.Web.Configuration;
 using LoanSource.Web.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Core.Infrastructure;
@@ -11,6 +12,8 @@ using Microsoft.Extensions.Options;
 namespace LoanSource.Web.Controllers;
 
 /// <summary>Creates accounts, confirms their email addresses, resets forgotten passwords, and signs people in and out. The action names match the paths that Identity's cookie uses by default.</summary>
+// This wins over [Authorize] on an action, so a page that needs sign-in belongs in another controller.
+[AllowAnonymous]
 public class AccountController(
     SignInManager<ApplicationUser> signInManager, IAccountRegistration registration,
     IEmailConfirmation emailConfirmation, IPasswordReset passwordReset, IOptions<ApplicationOptions> applicationOptions,
@@ -215,6 +218,15 @@ public class AccountController(
         await signInManager.SignOutAsync();
 
         return RedirectToAction(nameof(Login));
+    }
+
+    /// <summary>Opens instead of a page that the account's role does not allow. It does not name that page.</summary>
+    [HttpGet]
+    public IActionResult AccessDenied()
+    {
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+
+        return View();
     }
 
     /// <summary>

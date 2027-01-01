@@ -91,6 +91,13 @@ public sealed class SignInBrowser(WebApplicationFactory<Program> factory) : IDis
         await Client.PostAsync("/Account/Logout", new FormUrlEncodedContent(
             [new("__RequestVerificationToken", TokenIn(await GetHtmlAsync("/")))]));
 
+    /// <summary>Only people who are signed in can open the dashboard.</summary>
+    public async Task AssertSignedOutAsync()
+    {
+        using var response = await Client.GetAsync("/");
+        Assert.Contains("/Account/Login", RedirectOf(response));
+    }
+
     private static string HiddenValue(string html, string name) =>
         WebUtility.HtmlDecode(Regex.Match(html, $"name=\"{name}\" value=\"([^\"]*)\"").Groups[1].Value);
 

@@ -85,7 +85,7 @@ public class IdentityIntegrationTests(TestDatabase database)
         using var browser = new SignInBrowser(database.Application);
 
         using var refused = await browser.SignInAsync(email, "Wrong-1");
-        Assert.DoesNotContain(email, await browser.GetHtmlAsync("/"));
+        await browser.AssertSignedOutAsync();
         Assert.Equal(1, (await WithUsersAsync(users => users.FindByEmailAsync(email)))!.AccessFailedCount);
 
         using var signedIn = await browser.SignInAsync(email, password);
@@ -93,7 +93,7 @@ public class IdentityIntegrationTests(TestDatabase database)
         Assert.Equal(0, (await WithUsersAsync(users => users.FindByEmailAsync(email)))!.AccessFailedCount);
 
         using var signedOut = await browser.SignOutAsync();
-        Assert.DoesNotContain(email, await browser.GetHtmlAsync("/"));
+        await browser.AssertSignedOutAsync();
     }
 
     private Task<T> WithUsersAsync<T>(Func<UserManager<ApplicationUser>, Task<T>> action) =>

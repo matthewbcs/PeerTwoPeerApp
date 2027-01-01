@@ -1,6 +1,7 @@
 using LoanSource.Application;
 using LoanSource.Infrastructure;
 using LoanSource.Infrastructure.Persistence;
+using LoanSource.Web.Authorization;
 using LoanSource.Web.Configuration;
 using LoanSource.Web.Controllers;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -14,6 +15,7 @@ builder.Services.AddInfrastructure();
 // Every POST, PUT, PATCH and DELETE needs an antiforgery token. Forms with asp-action include it by themselves.
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+builder.Services.AddAccessPolicies();
 builder.Services.AddHealthChecks();
 
 // Bind settings to typed options. ValidateOnStart stops the application from starting with invalid settings.
@@ -46,7 +48,8 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-// Reads the sign-in cookie, then applies access rules. No page has an access rule yet, so all stay open.
+// Reads the sign-in cookie, then applies the access rules. Everything after this needs sign-in unless it allows
+// anonymous visitors. The rules are in AccessPolicies.
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -66,11 +69,11 @@ app.MapControllerRoute(
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     Predicate = check => !check.Tags.Contains(HealthCheckTags.Ready)
-});
+}).AllowAnonymous();
 app.MapHealthChecks("/health/ready", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains(HealthCheckTags.Ready)
-});
+}).AllowAnonymous();
 
 app.Run();
 

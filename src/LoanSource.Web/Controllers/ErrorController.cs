@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using LoanSource.Web.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LoanSource.Web.Controllers;
@@ -10,6 +11,7 @@ namespace LoanSource.Web.Controllers;
 /// </summary>
 // It also shows errors from forms, whatever is wrong with their antiforgery token.
 [IgnoreAntiforgeryToken]
+[AllowAnonymous]
 public class ErrorController : Controller
 {
     public const string Path = "/Error";

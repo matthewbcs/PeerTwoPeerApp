@@ -1,5 +1,6 @@
 @using System.Globalization
 @model SystemInfo
+@inject IAuthorizationService Authorization
 @{
     ViewData["Title"] = "Dashboard";
 
@@ -183,7 +184,10 @@
         <section class="card panel" aria-labelledby="requests-heading" data-sample>
             <div class="panel__header">
                 <h2 id="requests-heading">Loan Requests <span class="tag">Sample</span></h2>
-                <a class="panel__link" asp-controller="LoanRequests" asp-action="Index" aria-label="View all loan requests">View all <partial name="_Icon" model='"arrow-right"' /></a>
+                @if ((await Authorization.AuthorizeAsync(User, AccessPolicies.Lending)).Succeeded)
+                {
+                    <a class="panel__link" asp-controller="LoanRequests" asp-action="Index" aria-label="View all loan requests">View all <partial name="_Icon" model='"arrow-right"' /></a>
+                }
             </div>
             <ul class="request-list">
                 @foreach (var request in requests)

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using LoanSource.Application.Accounts;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace LoanSource.Tests;
@@ -19,7 +20,7 @@ public class AppShellTests(WebApplicationFactory<Program> factory)
     [InlineData("/Admin", "Admin")]
     public async Task Page_UsesSharedLayoutAndMarksCurrentNavigationItem(string url, string name)
     {
-        using var client = factory.CreateClient();
+        using var client = factory.CreateClientSignedInAs(RoleNames.Admin);
 
         var html = await client.GetStringAsync(url);
 
@@ -40,7 +41,7 @@ public class AppShellTests(WebApplicationFactory<Program> factory)
     [InlineData("/Admin")]
     public async Task PlaceholderPage_SaysItIsNotImplemented(string url)
     {
-        using var client = factory.CreateClient();
+        using var client = factory.CreateClientSignedInAs(RoleNames.Admin);
 
         Assert.Contains("Not implemented yet", await client.GetStringAsync(url));
     }
@@ -48,7 +49,7 @@ public class AppShellTests(WebApplicationFactory<Program> factory)
     [Fact]
     public async Task Dashboard_LabelsSampleData()
     {
-        using var client = factory.CreateClient();
+        using var client = factory.CreateClientSignedInAs(RoleNames.Admin);
 
         var html = await client.GetStringAsync("/");
 
@@ -60,7 +61,7 @@ public class AppShellTests(WebApplicationFactory<Program> factory)
     [Fact]
     public async Task EveryLinkInTheShell_Works()
     {
-        using var client = factory.CreateClient();
+        using var client = factory.CreateClientSignedInAs(RoleNames.Admin);
         var html = await client.GetStringAsync("/");
 
         var links = Regex.Matches(html, "(?:href|src)=\"(/[^\"#]*)")

@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using LoanSource.Application.Accounts;
 using LoanSource.Application.SystemInformation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -69,7 +71,7 @@ public class ErrorHandlingTests
         using var app = new FailingApp("Production", services =>
             services.AddScoped<ISystemInfoService>(_ => throw new InvalidOperationException(ExceptionMessage)));
 
-        using var response = await app.SendAsync("GET", "/");
+        using var response = await app.SendAsync("GET", "/", signedIn: true);
 
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.Contains("Sorry, we could not complete your request", await response.Content.ReadAsStringAsync());
@@ -97,6 +99,12 @@ public class ErrorHandlingTests
             _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             {
                 builder.UseEnvironment(environment);
+                if (environment == "Production")
+                {
+                    // Opening a page while signed in needs the setting, but not the database.
+                    builder.UseSetting("ConnectionStrings:DefaultConnection", "Server=db.invalid;Database=Errors");
+                }
+
                 builder.ConfigureLogging(logging => logging.AddProvider(_logs));
                 builder.ConfigureTestServices(services =>
                 {
@@ -109,9 +117,11 @@ public class ErrorHandlingTests
         public IReadOnlyCollection<LogEntry> Log => _logs.Entries;
 
         /// <summary>Sends values that must never be logged along with the request.</summary>
-        public async Task<HttpResponseMessage> SendAsync(string method, string path = "/test/fail")
+        public async Task<HttpResponseMessage> SendAsync(string method, string path = "/test/fail", bool signedIn = false)
         {
-            using var client = _factory.CreateClient();
+            using var client = signedIn
+                ? _factory.CreateClientSignedInAs(RoleNames.Borrower)
+                : _factory.CreateClient();
             using var request = new HttpRequestMessage(new HttpMethod(method), $"{path}?token=secret-token");
             if (method == "POST")
             {
@@ -129,6 +139,8 @@ public class ErrorHandlingTests
 [Route("test/fail")]
 // The POST has no antiforgery token, because these tests are about the error itself.
 [IgnoreAntiforgeryToken]
+// Visitors must get the error page too, not the sign-in page.
+[AllowAnonymous]
 public class FailingController : Controller
 {
     public IActionResult Index() => throw new InvalidOperationException(ErrorHandlingTests.ExceptionMessage);

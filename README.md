@@ -3,6 +3,7 @@
 LoanSource is an ASP.NET Core MVC application on .NET 10. So far it contains the application foundation:
 the page layout, settings, logging, error handling, health checks, the database tables for user accounts, and
 pages to create an account, confirm its email address, reset a forgotten password, and sign in and out. The dashboard shows sample data.
+Every page except the account pages needs sign-in, and the account's role decides which ones open.
 
 ## What you need
 
@@ -12,11 +13,11 @@ pages to create an account, confirm its email address, reset a forgotten passwor
 - Optional: Visual Studio 2026 (version 18.0 or later), with the **ASP.NET and web development** workload.
   Visual Studio 2022 does not support .NET 10.
 
-- SQL Server Express 2025, installed as the default instance. Only creating an account and signing in need it so far. The application is set up to
+- SQL Server Express 2025, installed as the default instance. You need it to create an account and sign in, and so to see the dashboard. The application is set up to
   connect to it with your Windows account. See
   [Database connection](Docs/Configuration.md#database-connection) to use a named instance.
 
-You do not need SQL Server running, a password or an API key to run the application or its tests. Without SQL
+You do not need SQL Server running, a password or an API key to start the application or run its tests. Without SQL
 Server, the application logs a database error and can take about 15 seconds longer to start, and the tests that
 need a database are skipped.
 
@@ -87,7 +88,8 @@ requests to it, so they need no running site or browser.
 
 | Test class | Checks |
 | --- | --- |
-| `AppShellTests` | Every page loads with the shared layout, and every link works |
+| `AppShellTests` | Every page loads for an admin with the shared layout, and every link works |
+| `AuthorizationTests` | Each role opens only its own pages, and visitors only the public ones |
 | `ConfigurationTests` | Settings are read and overridden correctly, and a missing name stops startup |
 | `DatabaseConfigurationTests` | The database settings are read correctly, and startup does not need the database |
 | `DatabaseStartupTests` | The application updates the database at startup in development only |

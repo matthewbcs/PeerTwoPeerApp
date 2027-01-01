@@ -1,4 +1,5 @@
 using System.Net;
+using LoanSource.Application.Accounts;
 using LoanSource.Infrastructure.Identity;
 using LoanSource.Web.Controllers;
 using Microsoft.AspNetCore.Hosting;
@@ -41,7 +42,7 @@ public sealed class SignInTests : IAsyncLifetime
     {
         using var browser = new SignInBrowser(_factory);
 
-        Assert.Contains("href=\"/Account/Login\"", await browser.GetHtmlAsync("/"));
+        await browser.AssertSignedOutAsync();
         using var response = await browser.SignInAsync(Email, Password);
 
         Assert.Equal("/", SignInBrowser.RedirectOf(response));
@@ -144,7 +145,7 @@ public sealed class SignInTests : IAsyncLifetime
         using var response = await browser.SignOutAsync();
 
         Assert.Equal("/Account/Login", SignInBrowser.RedirectOf(response));
-        Assert.DoesNotContain(Email, await browser.GetHtmlAsync("/"));
+        await browser.AssertSignedOutAsync();
     }
 
     [Fact]
@@ -167,7 +168,7 @@ public sealed class SignInTests : IAsyncLifetime
         using var signIn = await browser.Client.PostAsync("/Account/Login",
             new FormUrlEncodedContent([new("Email", Email), new("Password", Password)]));
         Assert.Equal("/Account/Login", SignInBrowser.RedirectOf(signIn));
-        Assert.DoesNotContain(Email, await browser.GetHtmlAsync("/"));
+        await browser.AssertSignedOutAsync();
 
         using var signedIn = await browser.SignInAsync(Email, Password);
         using var signOut = await browser.Client.PostAsync("/Account/Logout", null);
@@ -178,7 +179,7 @@ public sealed class SignInTests : IAsyncLifetime
     [Fact]
     public async Task OtherPages_AlsoNeedAToken()
     {
-        using var client = _factory.CreateClient();
+        using var client = _factory.CreateClientSignedInAs(RoleNames.Borrower);
 
         using var response = await client.PostAsync("/Offers", null);
 
