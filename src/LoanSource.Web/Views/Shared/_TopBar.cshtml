@@ -12,7 +12,7 @@
         {
             <nav class="breadcrumb" aria-label="Breadcrumb">
                 <ol>
-                    <li><a asp-controller="Home" asp-action="Index">Dashboard</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Index">Dashboard</a></li>
                     <li><span>@ViewData["Title"]</span></li>
                 </ol>
             </nav>
@@ -35,7 +35,7 @@
             </summary>
             <div class="user-menu__panel">
                 <p>Signed in as <strong>@User.Identity.Name</strong></p>
-                <form asp-controller="Account" asp-action="Logout" method="post">
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
                     <button class="button" type="submit">Sign out</button>
                 </form>
             </div>
@@ -43,6 +43,6 @@
     }
     else
     {
-        <a class="button topbar__sign-in" asp-controller="Account" asp-action="Login">Sign in</a>
+        <a class="button topbar__sign-in" asp-area="" asp-controller="Account" asp-action="Login">Sign in</a>
     }
 </header>

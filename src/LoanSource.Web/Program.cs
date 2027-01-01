@@ -1,6 +1,7 @@
 using LoanSource.Application;
 using LoanSource.Infrastructure;
 using LoanSource.Infrastructure.Persistence;
+using LoanSource.Web.Areas.CustomerService.Controllers;
 using LoanSource.Web.Authorization;
 using LoanSource.Web.Configuration;
 using LoanSource.Web.Controllers;
@@ -52,6 +53,11 @@ app.UseRouting();
 // anonymous visitors. The rules are in AccessPolicies.
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapAreaControllerRoute(
+    name: "customerService",
+    areaName: CustomerServiceControllerBase.AreaName,
+    pattern: "CustomerService/{controller=Overview}/{action=Index}/{id?}");
 
 app.MapControllerRoute(
     name: "default",

@@ -91,6 +91,7 @@ requests to it, so they need no running site or browser.
 | `AppShellTests` | Every page loads with the shared layout, and every link that a role sees works |
 | `AuthorizationTests` | Each role opens only its own pages, and visitors only the public ones |
 | `ConfigurationTests` | Settings are read and overridden correctly, and a missing name stops startup |
+| `CustomerServiceTests` | Only admins can open the customer service area, and everything in it is protected |
 | `DatabaseConfigurationTests` | The database settings are read correctly, and startup does not need the database |
 | `DatabaseStartupTests` | The application updates the database at startup in development only |
 | `DependencyInjectionTests` | The services are registered in the real application |

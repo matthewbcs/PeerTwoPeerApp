@@ -13,12 +13,12 @@ public class AuthorizationTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
     internal static readonly string[] ProtectedPages =
-        ["/", "/Borrowers", "/Investors", "/LoanRequests", "/Offers", "/Repayments", "/Admin"];
+        ["/", "/Borrowers", "/Investors", "/LoanRequests", "/Offers", "/Repayments", "/CustomerService", "/CustomerService/Customers"];
 
     [Theory]
     [InlineData(RoleNames.Borrower, "/", "/Borrowers", "/LoanRequests", "/Offers", "/Repayments")]
     [InlineData(RoleNames.Investor, "/", "/Investors", "/LoanRequests", "/Offers", "/Repayments")]
-    [InlineData(RoleNames.Admin, "/", "/Admin")]
+    [InlineData(RoleNames.Admin, "/", "/CustomerService", "/CustomerService/Customers")]
     [InlineData(null, "/")]
     public async Task Role_OpensItsOwnPagesAndSeesOnlyTheirLinks(string? role, params string[] allowed)
     {
@@ -40,7 +40,8 @@ public class AuthorizationTests(WebApplicationFactory<Program> factory)
 
         var html = await client.GetStringAsync("/");
         var links = Regex.Matches(html, "<a class=\"nav__link\"[^>]*href=\"([^\"]*)\"").Select(match => match.Groups[1].Value);
-        Assert.Equal(allowed, links);
+        // The customer service area has one link here and a menu of its own.
+        Assert.Equal(allowed.Where(page => page != "/CustomerService/Customers"), links);
         Assert.Equal(allowed.Contains("/LoanRequests"), html.Contains("class=\"panel__link\""));
     }
 
@@ -98,13 +99,13 @@ public class AuthorizationTests(WebApplicationFactory<Program> factory)
     {
         using var client = factory.CreateClientSignedInAs(RoleNames.Borrower);
 
-        using var response = await client.GetAsync("/Account/AccessDenied?ReturnUrl=%2FAdmin");
+        using var response = await client.GetAsync("/Account/AccessDenied?ReturnUrl=%2FCustomerService");
         var html = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Contains("Your account does not have access", html);
         Assert.Contains("Back to dashboard", html);
-        Assert.DoesNotContain("/Admin", html);
+        Assert.DoesNotContain("/CustomerService", html);
     }
 
     private HttpClient CreateVisitor() =>

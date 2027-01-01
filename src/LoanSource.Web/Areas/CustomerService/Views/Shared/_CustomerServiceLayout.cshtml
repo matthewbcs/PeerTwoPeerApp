@@ -1,0 +1,26 @@
+@{
+    // Sits inside the normal layout, so the sidebar and top bar stay the same.
+    Layout = "_Layout";
+
+    var items = new (string Controller, string Title)[]
+    {
+        ("Overview", "Overview"),
+        ("Customers", "Customers"),
+    };
+
+    bool IsCurrent(string controller) =>
+        string.Equals(ViewContext.RouteData.Values["controller"] as string, controller, StringComparison.OrdinalIgnoreCase);
+}
+
+<nav aria-label="Customer service">
+    <ul class="section-nav">
+        @foreach (var item in items)
+        {
+            <li>
+                <a class="section-nav__link" asp-controller="@item.Controller" asp-action="Index" aria-current="@(IsCurrent(item.Controller) ? "page" : null)">@item.Title</a>
+            </li>
+        }
+    </ul>
+</nav>
+
+@RenderBody()

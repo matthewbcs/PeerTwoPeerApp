@@ -2,29 +2,34 @@
 @{
     // A link only shows to people who can open the page. The rule on the controller is what protects the page, so
     // use the same one here. Without a rule, everyone who is signed in can open it.
-    var items = new (string Controller, string Title, string Icon, string? Policy)[]
+    var items = new (string Area, string Controller, string Title, string Icon, string? Policy)[]
     {
-        ("Home", "Dashboard", "home", null),
-        ("Borrowers", "Borrowers", "users", AccessPolicies.Borrower),
-        ("Investors", "Investors", "user", AccessPolicies.Investor),
-        ("LoanRequests", "Loan Requests", "document", AccessPolicies.Lending),
-        ("Offers", "Offers", "tag", AccessPolicies.Lending),
-        ("Repayments", "Repayments", "calendar", AccessPolicies.Lending),
-        ("Admin", "Admin", "settings", AccessPolicies.Admin),
+        ("", "Home", "Dashboard", "home", null),
+        ("", "Borrowers", "Borrowers", "users", AccessPolicies.Borrower),
+        ("", "Investors", "Investors", "user", AccessPolicies.Investor),
+        ("", "LoanRequests", "Loan Requests", "document", AccessPolicies.Lending),
+        ("", "Offers", "Offers", "tag", AccessPolicies.Lending),
+        ("", "Repayments", "Repayments", "calendar", AccessPolicies.Lending),
+        (CustomerServiceControllerBase.AreaName, "Overview", "Customer Service", "users", AccessPolicies.CustomerManagement),
     };
 
     async Task<bool> CanOpenAsync(string? policy) =>
         User.Identity?.IsAuthenticated == true
         && (policy is null || (await Authorization.AuthorizeAsync(User, policy)).Succeeded);
 
-    bool IsCurrent(string controller) =>
-        string.Equals(ViewContext.RouteData.Values["controller"] as string, controller, StringComparison.OrdinalIgnoreCase)
-        && string.Equals(ViewContext.RouteData.Values["action"] as string, "Index", StringComparison.OrdinalIgnoreCase);
+    bool IsRoute(string key, string value) =>
+        string.Equals(ViewContext.RouteData.Values[key] as string ?? "", value, StringComparison.OrdinalIgnoreCase);
+
+    // An area has its own menu, which marks the page itself. Here the area stays marked on all of its pages.
+    string? Current(string area, string controller) =>
+        !IsRoute("area", area) ? null
+        : area != "" ? "true"
+        : IsRoute("controller", controller) && IsRoute("action", "Index") ? "page" : null;
 }
 
 <aside class="sidebar" id="sidebar" aria-label="Sidebar">
     <div class="sidebar__header">
-        <a class="brand" asp-controller="Home" asp-action="Index" aria-label="@AppOptions.Value.Name home">
+        <a class="brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="@AppOptions.Value.Name home">
             <svg class="brand__mark" aria-hidden="true" focusable="false"><use href="@Url.Content("~/img/icons.svg")#logo"></use></svg>
             <span>@AppOptions.Value.Name</span>
         </a>
@@ -42,7 +47,7 @@
                 }
 
                 <li>
-                    <a class="nav__link" asp-controller="@item.Controller" asp-action="Index" aria-current="@(IsCurrent(item.Controller) ? "page" : null)">
+                    <a class="nav__link" asp-area="@item.Area" asp-controller="@item.Controller" asp-action="Index" aria-current="@Current(item.Area, item.Controller)">
                         <partial name="_Icon" model="item.Icon" />
                         <span>@item.Title</span>
                     </a>

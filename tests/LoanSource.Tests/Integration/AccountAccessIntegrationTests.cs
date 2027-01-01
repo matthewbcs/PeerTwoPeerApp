@@ -39,7 +39,7 @@ public class AccountAccessIntegrationTests(TestDatabase database)
     [SqlServerTheory]
     [InlineData(RoleNames.Borrower, "/", "/Borrowers", "/LoanRequests", "/Offers", "/Repayments")]
     [InlineData(RoleNames.Investor, "/", "/Investors", "/LoanRequests", "/Offers", "/Repayments")]
-    [InlineData(RoleNames.Admin, "/", "/Admin")]
+    [InlineData(RoleNames.Admin, "/", "/CustomerService", "/CustomerService/Customers")]
     public async Task Account_OpensOnlyItsOwnPagesWhileSignedIn(string role, params string[] allowed)
     {
         using var browser = new SignInBrowser(database.Application);

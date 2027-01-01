@@ -102,7 +102,7 @@ New pages for people who are not signed in can use the `_AccountLayout` layout.
 | Borrowers | Yes | No | No |
 | Investors | No | Yes | No |
 | Loan Requests, Offers, Repayments | Yes | Yes | No |
-| Admin | No | No | Yes |
+| Customer Service and everything in it | No | No | Yes |
 
 An account without a role can only open the dashboard. Everyone can open the account pages, the error page and the
 health checks.
@@ -118,6 +118,11 @@ health checks.
   with status 403.
 - The role is in the sign-in cookie. After a role changes, sign out and in again to use the new one. Until then, the
   old role can keep working for up to 30 minutes.
+- Customer service has a rule of its own, `AccessPolicies.CustomerManagement`. Only `Admin` has it. To let another
+  role in later, add that role to the rule in `AccessPolicies`. The pages stay as they are.
+- A controller in `Areas/CustomerService` must inherit from `CustomerServiceControllerBase`, which applies the rule.
+  `CustomerServiceTests` fails if one does not. Add its link to `_CustomerServiceLayout`, which holds the area's menu.
+- `/Admin` leads to the customer service area.
 - These rules only look at the role. They do not check that a loan or an offer belongs to the person who opens it, so
   pages with real data need that check as well.
 
@@ -142,7 +147,7 @@ There are three roles: `Borrower`, `Investor` and `Admin`. In code, use the cons
 `AccessPolicies` does. Registration gives an account
 `Borrower` or `Investor`. Nothing in the application gives an account `Admin`.
 
-To try the Admin page on your own machine, register an account, confirm its email address, and run this in SQL Server
+To try the customer service area on your own machine, register an account, confirm its email address, and run this in SQL Server
 Management Studio with your own email address. It replaces the account's role. Then sign out and in again.
 
 ```sql

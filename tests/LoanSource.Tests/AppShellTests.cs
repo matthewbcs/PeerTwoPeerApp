@@ -17,7 +17,6 @@ public class AppShellTests(WebApplicationFactory<Program> factory)
     [InlineData("/LoanRequests", "Loan Requests", RoleNames.Borrower)]
     [InlineData("/Offers", "Offers", RoleNames.Borrower)]
     [InlineData("/Repayments", "Repayments", RoleNames.Borrower)]
-    [InlineData("/Admin", "Admin", RoleNames.Admin)]
     public async Task Page_UsesSharedLayoutAndMarksCurrentNavigationItem(string url, string name, string role)
     {
         using var client = factory.CreateClientSignedInAs(role);
@@ -38,7 +37,7 @@ public class AppShellTests(WebApplicationFactory<Program> factory)
     [InlineData("/LoanRequests", RoleNames.Borrower)]
     [InlineData("/Offers", RoleNames.Borrower)]
     [InlineData("/Repayments", RoleNames.Borrower)]
-    [InlineData("/Admin", RoleNames.Admin)]
+    [InlineData("/CustomerService/Customers", RoleNames.Admin)]
     public async Task PlaceholderPage_SaysItIsNotImplemented(string url, string role)
     {
         using var client = factory.CreateClientSignedInAs(role);
@@ -59,14 +58,18 @@ public class AppShellTests(WebApplicationFactory<Program> factory)
     }
 
     [Theory]
-    [InlineData(RoleNames.Borrower)]
-    [InlineData(RoleNames.Investor)]
-    [InlineData(RoleNames.Admin)]
-    public async Task EveryLinkInTheShell_Works(string role)
+    [InlineData(RoleNames.Borrower, "/")]
+    [InlineData(RoleNames.Investor, "/")]
+    [InlineData(RoleNames.Admin, "/")]
+    [InlineData(RoleNames.Admin, "/CustomerService")]
+    [InlineData(RoleNames.Admin, "/CustomerService/Customers")]
+    public async Task EveryLinkInTheShell_Works(string role, string url)
     {
         using var client = factory.CreateClientSignedInAs(role);
-        var html = await client.GetStringAsync("/");
+        var html = await client.GetStringAsync(url);
 
+        // A link that leads nowhere has no address at all, so the list below would miss it.
+        Assert.DoesNotContain("href=\"\"", html);
         var links = Regex.Matches(html, "(?:href|src)=\"(/[^\"#]*)")
             .Select(match => WebUtility.HtmlDecode(match.Groups[1].Value))
             .Distinct()

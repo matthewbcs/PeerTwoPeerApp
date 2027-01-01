@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "Customer Service";
+}
+
+<div class="page-intro">
+    <div>
+        <h2>Look after customers</h2>
+        <p>Help borrowers and investors with their accounts.</p>
+    </div>
+</div>
+
+<section class="card section-card" aria-labelledby="customers-heading">
+    <span class="icon-tile"><partial name="_Icon" model='"users"' /></span>
+    <div>
+        <h3 id="customers-heading"><a asp-controller="Customers" asp-action="Index">Customers</a></h3>
+        <p>Find a borrower or an investor and manage their profile. Not available yet.</p>
+    </div>
+</section>
