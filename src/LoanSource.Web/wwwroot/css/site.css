@@ -102,7 +102,7 @@ a {
     color: var(--color-accent);
 }
 
-button, input {
+button, input, select {
     font: inherit;
 }
 
@@ -457,7 +457,8 @@ main > * {
     font-weight: 600;
 }
 
-.field input {
+.field input,
+.field select {
     width: 100%;
     height: 2.75rem;
     padding: 0 var(--space-3);
@@ -574,6 +575,45 @@ main > * {
 
 .error-page {
     overflow-wrap: anywhere;
+}
+
+/* ---------- Customer search ---------- */
+.customer-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--space-4);
+    padding: var(--space-4);
+}
+
+.customer-search .field {
+    flex: 1 1 12rem;
+}
+
+.customer-search .field:first-child {
+    flex: 3 1 20rem;
+}
+
+/* Lines the button up with the fields, which have a label above them. */
+.customer-search .button {
+    height: 2.75rem;
+    margin-top: 1.75rem;
+}
+
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-top: var(--border);
+    font-size: var(--text-sm);
+}
+
+.pager__links {
+    display: flex;
+    gap: var(--space-4);
 }
 
 /* ---------- Account pages ---------- */

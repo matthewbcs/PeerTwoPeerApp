@@ -19,6 +19,7 @@ your machine, see [Database tables](Database.md).
 | Creating accounts, `IAccountRegistration` | `src/LoanSource.Application/Accounts`, implemented in `src/LoanSource.Infrastructure/Identity` |
 | Confirming email addresses, `IEmailConfirmation` | `src/LoanSource.Application/Accounts`, implemented in `src/LoanSource.Infrastructure/Identity` |
 | Resetting passwords, `IPasswordReset` | `src/LoanSource.Application/Accounts`, implemented in `src/LoanSource.Infrastructure/Identity` |
+| Finding customers, `ICustomerSearch` | `src/LoanSource.Application/Customers`, implemented in `src/LoanSource.Infrastructure/Customers` |
 | Access rules for pages, `AccessPolicies` | `src/LoanSource.Web/Authorization` |
 | Setup and rules | `AddInfrastructure` in `src/LoanSource.Infrastructure/DependencyInjection.cs` |
 | The account pages, `AccountController` | `src/LoanSource.Web/Controllers`, with its pages in `Views/Account` |
@@ -125,6 +126,20 @@ health checks.
 - `/Admin` leads to the customer service area.
 - These rules only look at the role. They do not check that a loan or an offer belongs to the person who opens it, so
   pages with real data need that check as well.
+
+## Finding customers
+
+`/CustomerService/Customers` finds borrowers and investors by first, last or full name, email address or phone number,
+20 to a page.
+
+- A part of a name, address or number is enough. Every word has to match, in any order.
+- Phone numbers are compared by their digits, so `07700 900123` also finds `+44 7700 900123`.
+- Nothing is listed until someone searches, and the search needs at least 2 characters.
+- Admins are never found, even if the account still has a profile from before. The profile decides the account type.
+- The results only hold what is needed to recognise a customer. Keep it that way.
+- The search term is in the query string and is private. The application does not log query strings, so also leave them
+  out of the web server's own logs.
+- Searching by postcode and by investor display name comes with the fields for them.
 
 ## Profiles
 

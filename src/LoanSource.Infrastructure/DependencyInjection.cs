@@ -1,5 +1,7 @@
 using LoanSource.Application.Accounts;
+using LoanSource.Application.Customers;
 using LoanSource.Application.Email;
+using LoanSource.Infrastructure.Customers;
 using LoanSource.Infrastructure.Email;
 using LoanSource.Infrastructure.Identity;
 using LoanSource.Infrastructure.Persistence;
@@ -42,6 +44,8 @@ public static class DependencyInjection
 
         services.AddScoped<RoleSeeder>();
         services.AddScoped<IAccountRegistration, AccountRegistration>();
+
+        services.AddScoped<ICustomerSearch, CustomerSearch>();
 
         services.AddScoped<IEmailConfirmation, EmailConfirmation>();
         services.AddScoped<IPasswordReset, PasswordReset>();

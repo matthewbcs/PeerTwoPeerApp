@@ -37,7 +37,6 @@ public class AppShellTests(WebApplicationFactory<Program> factory)
     [InlineData("/LoanRequests", RoleNames.Borrower)]
     [InlineData("/Offers", RoleNames.Borrower)]
     [InlineData("/Repayments", RoleNames.Borrower)]
-    [InlineData("/CustomerService/Customers", RoleNames.Admin)]
     public async Task PlaceholderPage_SaysItIsNotImplemented(string url, string role)
     {
         using var client = factory.CreateClientSignedInAs(role);

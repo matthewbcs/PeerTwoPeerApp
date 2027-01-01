@@ -92,6 +92,7 @@ requests to it, so they need no running site or browser.
 | `AuthorizationTests` | Each role opens only its own pages, and visitors only the public ones |
 | `ConfigurationTests` | Settings are read and overridden correctly, and a missing name stops startup |
 | `CustomerServiceTests` | Only admins can open the customer service area, and everything in it is protected |
+| `CustomerSearchPageTests` | The customer search page checks its input, shows pages of results, and is only for admins |
 | `DatabaseConfigurationTests` | The database settings are read correctly, and startup does not need the database |
 | `DatabaseStartupTests` | The application updates the database at startup in development only |
 | `DependencyInjectionTests` | The services are registered in the real application |
@@ -100,6 +101,7 @@ requests to it, so they need no running site or browser.
 | `DatabaseIntegrationTests` | The tables and profile rules work in a real SQL Server |
 | `AccountAccessIntegrationTests` | Each type of account opens only its own pages, and expired or changed links and locked or unconfirmed accounts are refused, in a real SQL Server |
 | `IdentityIntegrationTests` | User accounts and roles work in a real SQL Server |
+| `CustomerSearchIntegrationTests` | The customer search finds the right customers by each field, page by page, and never an admin, in a real SQL Server |
 | `EmailConfigurationTests` | The email settings are only needed when an email is sent, and hold no secrets |
 | `HomeControllerTests` | The dashboard controller passes its data to the view |
 | `IdentityConfigurationTests` | User accounts use the application's database and the expected rules |
@@ -115,7 +117,7 @@ requests to it, so they need no running site or browser.
 | `RegistrationIntegrationTests` | Registration saves the user, role and profile together in a real SQL Server, or nothing, and a forgotten password can be replaced |
 | `RoleSeederTests` | Missing roles are created once, and a failure is reported |
 
-The five integration test classes create temporary databases and delete them afterwards. They never use your own.
+The six integration test classes create temporary databases and delete them afterwards. They never use your own.
 See [Integration tests](Docs/IntegrationTests.md).
 
 To run one class:

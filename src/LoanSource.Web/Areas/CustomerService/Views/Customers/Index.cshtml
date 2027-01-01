@@ -1,5 +1,94 @@
+@using LoanSource.Application.Accounts
+@using LoanSource.Application.Customers
+@using Microsoft.AspNetCore.Mvc.ModelBinding
+@model CustomerSearchViewModel
 @{
     ViewData["Title"] = "Customers";
+
+    string? Invalid(string field) =>
+        ViewData.ModelState.GetFieldValidationState(field) == ModelValidationState.Invalid ? "true" : null;
+
+    string NameOf(CustomerSummary customer) =>
+        $"{customer.FirstName} {customer.LastName}".Trim() is { Length: > 0 } name ? name : "Not provided";
+
+    string TypeOf(CustomerSummary customer) =>
+        customer is { IsBorrower: true, IsInvestor: true } ? "Borrower and investor" : customer.IsBorrower ? "Borrower" : "Investor";
 }
 
-<partial name="_PlaceholderPage" model='new PlaceholderPageViewModel("users", "Borrowers and investors will appear here.")' />
+@* The server checks the fields, so that every message looks the same. *@
+<form class="card customer-search" asp-action="Index" method="get" role="search" aria-label="Customers" novalidate>
+    <div class="field">
+        <label asp-for="Search"></label>
+        <input asp-for="Search" type="search" autocomplete="off" aria-invalid="@Invalid("Search")" aria-describedby="search-error" />
+        <span class="field__error" id="search-error" asp-validation-for="Search"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="AccountType"></label>
+        <select asp-for="AccountType" aria-invalid="@Invalid("AccountType")" aria-describedby="account-type-error">
+            <option value="">Borrowers and investors</option>
+            <option value="@AccountType.Borrower">Borrowers</option>
+            <option value="@AccountType.Investor">Investors</option>
+        </select>
+        <span class="field__error" id="account-type-error" asp-validation-for="AccountType"></span>
+    </div>
+
+    <button class="button" type="submit">Search</button>
+</form>
+
+@if (Model.Results is { Total: 0 })
+{
+    <section class="card empty-state empty-state--page">
+        <span class="icon-tile"><partial name="_Icon" model='"search"' /></span>
+        <h2>No customers found</h2>
+        <p>Check the spelling, or search for only a part of the name, email address or phone number.</p>
+    </section>
+}
+else if (Model.Results is { } results)
+{
+    var first = (results.Page - 1) * CustomerSearchPage.Size + 1;
+
+    <section class="card panel" aria-labelledby="results-heading">
+        <div class="panel__header">
+            <h2 id="results-heading">@results.Total @(results.Total == 1 ? "customer" : "customers") found</h2>
+            <span class="panel__meta">Showing @first to @(first + results.Customers.Count - 1)</span>
+        </div>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Email address</th>
+                        <th scope="col">Account type</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var customer in results.Customers)
+                    {
+                        <tr>
+                            <td>@NameOf(customer)</td>
+                            <td>@customer.Email</td>
+                            <td>@TypeOf(customer)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (results.PageCount > 1)
+        {
+            <nav class="pager" aria-label="Pages">
+                <span>Page @results.Page of @results.PageCount</span>
+                <span class="pager__links">
+                    @if (results.Page > 1)
+                    {
+                        <a asp-action="Index" asp-route-Search="@Model.Search" asp-route-AccountType="@Model.AccountType" asp-route-PageNumber="@(results.Page - 1)" rel="prev">Previous</a>
+                    }
+                    @if (results.Page < results.PageCount)
+                    {
+                        <a asp-action="Index" asp-route-Search="@Model.Search" asp-route-AccountType="@Model.AccountType" asp-route-PageNumber="@(results.Page + 1)" rel="next">Next</a>
+                    }
+                </span>
+            </nav>
+        }
+    </section>
+}
