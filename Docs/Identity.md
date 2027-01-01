@@ -98,9 +98,9 @@ New pages for people who are not signed in can use the `_AccountLayout` layout.
 | Page | Borrower | Investor | Admin |
 | --- | --- | --- | --- |
 | Dashboard | Yes | Yes | Yes |
-| Borrowers | Yes | No | Yes |
-| Investors | No | Yes | Yes |
-| Loan Requests, Offers, Repayments | Yes | Yes | Yes |
+| Borrowers | Yes | No | No |
+| Investors | No | Yes | No |
+| Loan Requests, Offers, Repayments | Yes | Yes | No |
 | Admin | No | No | Yes |
 
 An account without a role can only open the dashboard. Everyone can open the account pages, the error page and the
@@ -138,13 +138,13 @@ There are three roles: `Borrower`, `Investor` and `Admin`. In code, use the cons
 `Borrower` or `Investor`. Nothing in the application gives an account `Admin`.
 
 To try the Admin page on your own machine, register an account, confirm its email address, and run this in SQL Server
-Management Studio with your own email address. Then sign out and in again.
+Management Studio with your own email address. It replaces the account's role. Then sign out and in again.
 
 ```sql
 USE LoanSource;
-INSERT INTO AspNetUserRoles (UserId, RoleId)
-SELECT u.Id, r.Id FROM AspNetUsers u CROSS JOIN AspNetRoles r
-WHERE u.Email = N'you@example.com' AND r.NormalizedName = N'ADMIN';
+UPDATE AspNetUserRoles
+SET RoleId = (SELECT Id FROM AspNetRoles WHERE NormalizedName = N'ADMIN')
+WHERE UserId = (SELECT Id FROM AspNetUsers WHERE Email = N'you@example.com');
 ```
 
 After the application updates the database at startup, `RoleSeeder` creates the roles that are missing. It leaves

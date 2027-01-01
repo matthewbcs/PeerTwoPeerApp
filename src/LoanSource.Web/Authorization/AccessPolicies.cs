@@ -9,13 +9,13 @@ namespace LoanSource.Web.Authorization;
 /// </summary>
 public static class AccessPolicies
 {
-    /// <summary>Pages for borrowers. Investors cannot open them.</summary>
+    /// <summary>Pages for borrowers. Investors and admins cannot open them.</summary>
     public const string Borrower = "BorrowerPages";
 
-    /// <summary>Pages for investors. Borrowers cannot open them.</summary>
+    /// <summary>Pages for investors. Borrowers and admins cannot open them.</summary>
     public const string Investor = "InvestorPages";
 
-    /// <summary>Pages that borrowers and investors both use.</summary>
+    /// <summary>Pages that borrowers and investors both use. Admins cannot open them.</summary>
     public const string Lending = "LendingPages";
 
     /// <summary>Pages for running the platform.</summary>
@@ -24,10 +24,10 @@ public static class AccessPolicies
     public static IServiceCollection AddAccessPolicies(this IServiceCollection services)
     {
         services.AddAuthorizationBuilder()
-            // Admins can open every page. Each rule lists them, so that this can change for one rule at a time.
-            .AddPolicy(Borrower, policy => policy.RequireRole(RoleNames.Borrower, RoleNames.Admin))
-            .AddPolicy(Investor, policy => policy.RequireRole(RoleNames.Investor, RoleNames.Admin))
-            .AddPolicy(Lending, policy => policy.RequireRole(RoleNames.Borrower, RoleNames.Investor, RoleNames.Admin))
+            // Admins are left out of the first three on purpose. Their work belongs on the Admin pages.
+            .AddPolicy(Borrower, policy => policy.RequireRole(RoleNames.Borrower))
+            .AddPolicy(Investor, policy => policy.RequireRole(RoleNames.Investor))
+            .AddPolicy(Lending, policy => policy.RequireRole(RoleNames.Borrower, RoleNames.Investor))
             .AddPolicy(Admin, policy => policy.RequireRole(RoleNames.Admin))
             // For everything without a rule of its own, so that a new page is never public by accident.
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());

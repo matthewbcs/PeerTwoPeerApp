@@ -10,17 +10,17 @@ public class AppShellTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
     [Theory]
-    [InlineData("/", "Dashboard")]
-    [InlineData("/Dashboard", "Dashboard")]
-    [InlineData("/Borrowers", "Borrowers")]
-    [InlineData("/Investors", "Investors")]
-    [InlineData("/LoanRequests", "Loan Requests")]
-    [InlineData("/Offers", "Offers")]
-    [InlineData("/Repayments", "Repayments")]
-    [InlineData("/Admin", "Admin")]
-    public async Task Page_UsesSharedLayoutAndMarksCurrentNavigationItem(string url, string name)
+    [InlineData("/", "Dashboard", RoleNames.Borrower)]
+    [InlineData("/Dashboard", "Dashboard", RoleNames.Borrower)]
+    [InlineData("/Borrowers", "Borrowers", RoleNames.Borrower)]
+    [InlineData("/Investors", "Investors", RoleNames.Investor)]
+    [InlineData("/LoanRequests", "Loan Requests", RoleNames.Borrower)]
+    [InlineData("/Offers", "Offers", RoleNames.Borrower)]
+    [InlineData("/Repayments", "Repayments", RoleNames.Borrower)]
+    [InlineData("/Admin", "Admin", RoleNames.Admin)]
+    public async Task Page_UsesSharedLayoutAndMarksCurrentNavigationItem(string url, string name, string role)
     {
-        using var client = factory.CreateClientSignedInAs(RoleNames.Admin);
+        using var client = factory.CreateClientSignedInAs(role);
 
         var html = await client.GetStringAsync(url);
 
@@ -33,15 +33,15 @@ public class AppShellTests(WebApplicationFactory<Program> factory)
     }
 
     [Theory]
-    [InlineData("/Borrowers")]
-    [InlineData("/Investors")]
-    [InlineData("/LoanRequests")]
-    [InlineData("/Offers")]
-    [InlineData("/Repayments")]
-    [InlineData("/Admin")]
-    public async Task PlaceholderPage_SaysItIsNotImplemented(string url)
+    [InlineData("/Borrowers", RoleNames.Borrower)]
+    [InlineData("/Investors", RoleNames.Investor)]
+    [InlineData("/LoanRequests", RoleNames.Borrower)]
+    [InlineData("/Offers", RoleNames.Borrower)]
+    [InlineData("/Repayments", RoleNames.Borrower)]
+    [InlineData("/Admin", RoleNames.Admin)]
+    public async Task PlaceholderPage_SaysItIsNotImplemented(string url, string role)
     {
-        using var client = factory.CreateClientSignedInAs(RoleNames.Admin);
+        using var client = factory.CreateClientSignedInAs(role);
 
         Assert.Contains("Not implemented yet", await client.GetStringAsync(url));
     }
@@ -49,7 +49,7 @@ public class AppShellTests(WebApplicationFactory<Program> factory)
     [Fact]
     public async Task Dashboard_LabelsSampleData()
     {
-        using var client = factory.CreateClientSignedInAs(RoleNames.Admin);
+        using var client = factory.CreateClientSignedInAs(RoleNames.Borrower);
 
         var html = await client.GetStringAsync("/");
 
@@ -58,10 +58,13 @@ public class AppShellTests(WebApplicationFactory<Program> factory)
         Assert.Equal(sections, Regex.Matches(html, "class=\"tag\">Sample<").Count);
     }
 
-    [Fact]
-    public async Task EveryLinkInTheShell_Works()
+    [Theory]
+    [InlineData(RoleNames.Borrower)]
+    [InlineData(RoleNames.Investor)]
+    [InlineData(RoleNames.Admin)]
+    public async Task EveryLinkInTheShell_Works(string role)
     {
-        using var client = factory.CreateClientSignedInAs(RoleNames.Admin);
+        using var client = factory.CreateClientSignedInAs(role);
         var html = await client.GetStringAsync("/");
 
         var links = Regex.Matches(html, "(?:href|src)=\"(/[^\"#]*)")

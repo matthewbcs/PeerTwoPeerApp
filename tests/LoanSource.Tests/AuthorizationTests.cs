@@ -18,7 +18,7 @@ public class AuthorizationTests(WebApplicationFactory<Program> factory)
     [Theory]
     [InlineData(RoleNames.Borrower, "/", "/Borrowers", "/LoanRequests", "/Offers", "/Repayments")]
     [InlineData(RoleNames.Investor, "/", "/Investors", "/LoanRequests", "/Offers", "/Repayments")]
-    [InlineData(RoleNames.Admin, "/", "/Borrowers", "/Investors", "/LoanRequests", "/Offers", "/Repayments", "/Admin")]
+    [InlineData(RoleNames.Admin, "/", "/Admin")]
     [InlineData(null, "/")]
     public async Task Role_OpensItsOwnPagesAndSeesOnlyTheirLinks(string? role, params string[] allowed)
     {

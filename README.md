@@ -88,7 +88,7 @@ requests to it, so they need no running site or browser.
 
 | Test class | Checks |
 | --- | --- |
-| `AppShellTests` | Every page loads for an admin with the shared layout, and every link works |
+| `AppShellTests` | Every page loads with the shared layout, and every link that a role sees works |
 | `AuthorizationTests` | Each role opens only its own pages, and visitors only the public ones |
 | `ConfigurationTests` | Settings are read and overridden correctly, and a missing name stops startup |
 | `DatabaseConfigurationTests` | The database settings are read correctly, and startup does not need the database |
