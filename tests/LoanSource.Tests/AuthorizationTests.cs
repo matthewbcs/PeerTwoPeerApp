@@ -12,7 +12,7 @@ namespace LoanSource.Tests;
 public class AuthorizationTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
-    private static readonly string[] ProtectedPages =
+    internal static readonly string[] ProtectedPages =
         ["/", "/Borrowers", "/Investors", "/LoanRequests", "/Offers", "/Repayments", "/Admin"];
 
     [Theory]

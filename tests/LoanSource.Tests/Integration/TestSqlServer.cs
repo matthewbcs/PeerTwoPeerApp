@@ -82,3 +82,9 @@ public sealed class SqlServerFactAttribute : FactAttribute
 {
     public SqlServerFactAttribute() => Skip = TestSqlServer.SkipReason;
 }
+
+/// <summary>The same as <see cref="SqlServerFactAttribute"/>, for a test that runs once for each set of values.</summary>
+public sealed class SqlServerTheoryAttribute : TheoryAttribute
+{
+    public SqlServerTheoryAttribute() => Skip = TestSqlServer.SkipReason;
+}

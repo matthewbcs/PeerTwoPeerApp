@@ -97,6 +97,7 @@ requests to it, so they need no running site or browser.
 | `ErrorHandlingTests` | Errors are logged once, and users never see exception details |
 | `HealthCheckTests` | `/health` and `/health/ready` report healthy and unhealthy correctly |
 | `DatabaseIntegrationTests` | The tables and profile rules work in a real SQL Server |
+| `AccountAccessIntegrationTests` | Each type of account opens only its own pages, and expired or changed links and locked or unconfirmed accounts are refused, in a real SQL Server |
 | `IdentityIntegrationTests` | User accounts and roles work in a real SQL Server |
 | `EmailConfigurationTests` | The email settings are only needed when an email is sent, and hold no secrets |
 | `HomeControllerTests` | The dashboard controller passes its data to the view |
@@ -112,7 +113,7 @@ requests to it, so they need no running site or browser.
 | `RegistrationIntegrationTests` | Registration saves the user, role and profile together in a real SQL Server, or nothing, and a forgotten password can be replaced |
 | `RoleSeederTests` | Missing roles are created once, and a failure is reported |
 
-The three integration test classes create a temporary database and delete it afterwards. They never use your own.
+The four integration test classes create a temporary database and delete it afterwards. They never use your own.
 See [Integration tests](Docs/IntegrationTests.md).
 
 To run one class:

@@ -1,7 +1,8 @@
 # Integration tests
 
 The tests in `tests/LoanSource.Tests/Integration` use a real SQL Server. They check the tables, the profile rules,
-user accounts, registration, password resets, the roles and `/health/ready`.
+user accounts, registration, email confirmation, password resets, the roles, which pages each type of account can
+open, and `/health/ready`. Emails are kept in memory, so nothing is sent.
 
 They never use your `LoanSource` database. Each run creates a database named `LoanSource_Tests_` followed by a
 random ID, and deletes it at the end.
@@ -50,6 +51,6 @@ Stopping the tests can leave their database behind. You can delete any database 
 ## Add a test
 
 Put the class in the `Integration` folder with `[Collection(DatabaseCollection.Name)]`, take a `TestDatabase` in
-its constructor, and use `[SqlServerFact]` instead of `[Fact]`. The classes share one database, so give each test
-its own user with `AddUserAsync`. Do not use EF Core's in-memory provider, because it does not enforce keys and
-relationships.
+its constructor, and use `[SqlServerFact]` instead of `[Fact]`, or `[SqlServerTheory]` instead of `[Theory]`. The
+classes share one database, so give each test its own user with `AddUserAsync`. Do not use EF Core's in-memory
+provider, because it does not enforce keys and relationships.
