@@ -53,9 +53,11 @@ internal sealed class FakeSmtpServer : IAsyncDisposable
                 await AnswerAsync(client.GetStream());
             }
         }
-        catch (Exception exception) when (exception is OperationCanceledException or IOException or SocketException)
+        catch (Exception exception) when (exception is OperationCanceledException or IOException or SocketException
+            || (exception is InvalidOperationException && _stop.IsCancellationRequested))
         {
-            // The test has finished, or the client closed the connection.
+            // The test has finished, which can stop the listener just before it waits again, or the client closed
+            // the connection.
         }
     }
 
