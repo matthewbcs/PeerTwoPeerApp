@@ -1,0 +1,12 @@
+@{
+    Layout = "_AccountLayout";
+    ViewData["Title"] = "Check your email";
+}
+
+<h1>Check your email</h1>
+
+@* The same page whether or not an email was sent, so that it never tells which accounts exist. *@
+<p>If an account with this email address still needs to be confirmed, we have sent it a new link.</p>
+<p>If nothing arrives within a few minutes, check your spam folder, then <a asp-action="ResendConfirmation">try again</a>.</p>
+
+<p><a asp-action="Login">Go to sign in</a></p>

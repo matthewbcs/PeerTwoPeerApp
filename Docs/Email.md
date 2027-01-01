@@ -3,7 +3,7 @@
 LoanSource sends account emails through `IEmailSender`, in `LoanSource.Application`. The code that talks to the
 email server is in `LoanSource.Infrastructure` and uses [MailKit](https://github.com/jstedfast/MailKit).
 
-No page sends an email yet. Email verification and password reset will be the first.
+Registration sends a link to confirm the email address. See [Confirming an email address](Identity.md#confirming-an-email-address).
 
 ## See emails on your machine
 
@@ -25,7 +25,8 @@ smtp4dev --smtpport=2525 --urls=http://localhost:5000 --allowremoteconnections-
 
 Then open <http://localhost:5000>.
 
-Without it, the application still runs. Only sending an email fails, with `network error ConnectionRefused`.
+Without it, the application still runs. Only sending an email fails: the log shows `A confirmation email could not be
+sent`, with `network error ConnectionRefused`. Start the tool, then choose **Get a new link** on the sign-in page.
 
 ## Settings
 
@@ -56,6 +57,8 @@ Smtp__Username
 Smtp__Password
 ```
 
+Links in emails also need `Application__PublicUrl`. See [Settings and secrets](Configuration.md#current-settings).
+
 To try a real provider from your own machine, set the same values in User Secrets, plus `Smtp:Port` and
 `Smtp:Security`, because the development settings change those. This sends real emails.
 See [Settings and secrets](Configuration.md).
@@ -75,8 +78,10 @@ await emailSender.SendAsync(new EmailMessage(user.Email, "Reset your password", 
 - Encode any value that a user typed before adding it to the HTML body.
 - Success means the email server accepted the email, not that it arrived.
 - It waits up to 30 seconds for the server.
+- If sending depends on whether an account exists, do it outside the request, as `EmailConfirmationWorker` does.
+  Otherwise the time that a page takes shows which email addresses are registered.
 
 ## Tests
 
 `dotnet test` never sends a real email. `SmtpEmailSenderTests` uses a small server inside the test. To test a page
-that sends an email, replace `IEmailSender` with `RecordingEmailSender`, as `EmailConfigurationTests` does.
+that sends an email, replace `IEmailSender` with `RecordingEmailSender`, as `EmailConfirmationTests` does.

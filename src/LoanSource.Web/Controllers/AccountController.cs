@@ -1,16 +1,20 @@
 using LoanSource.Application.Accounts;
 using LoanSource.Infrastructure.Identity;
+using LoanSource.Web.Configuration;
 using LoanSource.Web.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Core.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.Options;
 
 namespace LoanSource.Web.Controllers;
 
-/// <summary>Creates accounts, and signs people in and out. The action names match the paths that Identity's cookie uses by default.</summary>
+/// <summary>Creates accounts, confirms their email addresses, and signs people in and out. The action names match the paths that Identity's cookie uses by default.</summary>
 public class AccountController(
-    SignInManager<ApplicationUser> signInManager, IAccountRegistration registration) : Controller
+    SignInManager<ApplicationUser> signInManager, IAccountRegistration registration,
+    IEmailConfirmation emailConfirmation, IOptions<ApplicationOptions> applicationOptions,
+    IWebHostEnvironment environment, ILogger<AccountController> logger) : Controller
 {
     /// <summary>The only message for a failed sign-in, so that it never tells which accounts exist.</summary>
     public const string SignInFailed =
@@ -91,13 +95,57 @@ public class AccountController(
                 return View(model);
 
             default:
-                // The same answer for an address that is in use, so that it never tells which accounts exist.
+                // The same steps for an address that is in use, so that they never tell which accounts exist.
+                QueueConfirmationEmail(model.Email);
                 return RedirectToAction(nameof(Registered));
         }
     }
 
     [HttpGet]
     public IActionResult Registered() => View();
+
+    /// <summary>Opens from the link in the email. It changes nothing: the button on the page does.</summary>
+    [HttpGet]
+    public IActionResult ConfirmEmail(ConfirmEmailViewModel model)
+    {
+        // The address of this page contains the token, so keep it out of other requests. The antiforgery token in the
+        // form already keeps the page out of caches.
+        Response.Headers["Referrer-Policy"] = "no-referrer";
+
+        return string.IsNullOrEmpty(model.UserId) || string.IsNullOrEmpty(model.Token)
+            ? View("ConfirmEmailFailed")
+            : View(model);
+    }
+
+    [HttpPost]
+    [ActionName(nameof(ConfirmEmail))]
+    [ReloadOnInvalidAntiforgeryToken(nameof(ConfirmEmail))]
+    public async Task<IActionResult> ConfirmEmailPost(ConfirmEmailViewModel model) =>
+        await emailConfirmation.ConfirmAsync(model.UserId, model.Token)
+            ? RedirectToAction(nameof(EmailConfirmed))
+            : View("ConfirmEmailFailed");
+
+    [HttpGet]
+    public IActionResult EmailConfirmed() => View();
+
+    [HttpGet]
+    public IActionResult ResendConfirmation() => View(new ResendConfirmationViewModel());
+
+    [HttpPost]
+    [ReloadOnInvalidAntiforgeryToken(nameof(ResendConfirmation))]
+    public IActionResult ResendConfirmation(ResendConfirmationViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        QueueConfirmationEmail(model.Email);
+        return RedirectToAction(nameof(ConfirmationSent));
+    }
+
+    [HttpGet]
+    public IActionResult ConfirmationSent() => View();
 
     [HttpPost]
     [ReloadOnInvalidAntiforgeryToken]
@@ -106,6 +154,26 @@ public class AccountController(
         await signInManager.SignOutAsync();
 
         return RedirectToAction(nameof(Login));
+    }
+
+    private void QueueConfirmationEmail(string email)
+    {
+        var site = applicationOptions.Value.PublicUrl;
+        if (site.Length == 0)
+        {
+            // The address in a request comes from the visitor, who could make the link in someone else's email go
+            // to another site and collect the token. So it is only used on a developer's machine.
+            if (!environment.IsDevelopment())
+            {
+                logger.LogError(
+                    "A confirmation email was not sent, because Application:PublicUrl is missing. See Docs/Configuration.md");
+                return;
+            }
+
+            site = $"{Request.Scheme}://{Request.Host}";
+        }
+
+        emailConfirmation.QueueEmail(email, new Uri(new Uri(site), Url.Action(nameof(ConfirmEmail))));
     }
 
     private async Task<bool> PasswordSignInAsync(string email, string password)

@@ -1,0 +1,25 @@
+@model ResendConfirmationViewModel
+@{
+    Layout = "_AccountLayout";
+    ViewData["Title"] = "Get a new confirmation link";
+
+    string? Invalid(string field) =>
+        ViewData.ModelState.GetFieldValidationState(field) == ModelValidationState.Invalid ? "true" : null;
+}
+
+<h1>Get a new confirmation link</h1>
+
+<p>Enter the email address that you registered with.</p>
+
+@* The server checks the field, so that every message looks the same. *@
+<form class="form" asp-action="ResendConfirmation" method="post" novalidate>
+    <div class="field">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" autocomplete="username" aria-invalid="@Invalid("Email")" aria-describedby="email-error" />
+        <span class="field__error" id="email-error" asp-validation-for="Email"></span>
+    </div>
+
+    <button class="button" type="submit">Send a new link</button>
+</form>
+
+<p><a asp-action="Login">Go to sign in</a></p>

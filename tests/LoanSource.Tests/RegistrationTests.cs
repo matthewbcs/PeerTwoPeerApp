@@ -17,13 +17,18 @@ public sealed class RegistrationTests : IDisposable
     private const string Password = "Test-only-1";
 
     private readonly FakeRegistration _registration = new();
+    private readonly FakeConfirmation _confirmation = new();
     private readonly WebApplicationFactory<Program> _factory;
     private readonly SignInBrowser _browser;
 
     public RegistrationTests()
     {
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-            builder.ConfigureTestServices(services => services.AddSingleton<IAccountRegistration>(_registration)));
+            builder.ConfigureTestServices(services =>
+            {
+                services.AddSingleton<IAccountRegistration>(_registration);
+                services.AddSingleton<IEmailConfirmation>(_confirmation);
+            }));
         _browser = new SignInBrowser(_factory);
     }
 
@@ -50,6 +55,7 @@ public sealed class RegistrationTests : IDisposable
         Assert.Equal("/Account/Registered", SignInBrowser.RedirectOf(response));
         Assert.Contains("Confirm your email address", await _browser.GetHtmlAsync("/Account/Registered"));
         Assert.Equal((expected, Email, Password), Assert.Single(_registration.Calls));
+        Assert.Equal((Email, "http://localhost/Account/ConfirmEmail"), Assert.Single(_confirmation.Queued));
     }
 
     [Theory]
@@ -86,6 +92,8 @@ public sealed class RegistrationTests : IDisposable
         using var response = await _browser.RegisterAsync("Borrower", Email, Password);
 
         Assert.Equal("/Account/Registered", SignInBrowser.RedirectOf(response));
+        // Also the same work. Whether an email is sent is decided later, where the visitor cannot notice it.
+        Assert.Single(_confirmation.Queued);
     }
 
     [Fact]
@@ -101,6 +109,7 @@ public sealed class RegistrationTests : IDisposable
         Assert.Matches("value=\"Investor\"[^>]*checked|checked[^>]*value=\"Investor\"", html);
         Assert.Contains(Email, html);
         Assert.DoesNotContain("weak", html);
+        Assert.Empty(_confirmation.Queued);
     }
 
     [Fact]
@@ -112,6 +121,15 @@ public sealed class RegistrationTests : IDisposable
 
         Assert.Equal("/Account/Register", SignInBrowser.RedirectOf(response));
         Assert.Empty(_registration.Calls);
+    }
+
+    private sealed class FakeConfirmation : IEmailConfirmation
+    {
+        public List<(string, string)> Queued { get; } = [];
+
+        public void QueueEmail(string email, Uri confirmationPage) => Queued.Add((email, confirmationPage.ToString()));
+
+        public Task<bool> ConfirmAsync(string? userId, string? token) => throw new NotSupportedException();
     }
 
     private sealed class FakeRegistration : IAccountRegistration

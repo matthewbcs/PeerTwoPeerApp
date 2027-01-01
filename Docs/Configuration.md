@@ -32,6 +32,7 @@ The environment comes from `ASPNETCORE_ENVIRONMENT`. Visual Studio sets it to `D
 | Setting | Required | Purpose |
 | --- | --- | --- |
 | `Application:Name` | Yes | Product name in page titles, the sidebar and the dashboard welcome |
+| `Application:PublicUrl` | On a server, when an email is sent | The address that links in emails start with, without a path, such as `https://www.example.com`. In `Development`, the address in the browser is used if this is empty |
 | `ConnectionStrings:DefaultConnection` | When the database is used | The SQL Server database. See [Database connection](#database-connection) |
 | `Database:UpdateOnStartup` | No | Creates and updates the database when the application starts. Only works in `Development`. See [Database tables](Database.md) |
 | `Smtp:*` | When an email is sent | The email server and sender address. See [Email](Email.md) |

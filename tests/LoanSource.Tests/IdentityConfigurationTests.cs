@@ -78,6 +78,10 @@ public sealed class IdentityConfigurationTests : IDisposable
         Assert.True(options.Lockout.AllowedForNewUsers);
         Assert.Equal(5, options.Lockout.MaxFailedAccessAttempts);
         Assert.Equal(TimeSpan.FromMinutes(5), options.Lockout.DefaultLockoutTimeSpan);
+
+        // The confirmation email says this too.
+        Assert.Equal(TimeSpan.FromHours(24),
+            Services.GetRequiredService<IOptions<DataProtectionTokenProviderOptions>>().Value.TokenLifespan);
     }
 
     [Fact]

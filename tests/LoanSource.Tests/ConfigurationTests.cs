@@ -50,6 +50,20 @@ public class ConfigurationTests
         Assert.Contains("Application:Name is missing", exception.Message);
     }
 
+    [Theory]
+    [InlineData("www.example.com")]
+    [InlineData("ftp://www.example.com")]
+    [InlineData("https://www.example.com/path")]
+    public void InvalidPublicUrl_StopsStartupAndNamesTheSetting(string url)
+    {
+        using var factory = new WebApplicationFactory<Program>()
+            .WithWebHostBuilder(builder => builder.UseSetting("Application:PublicUrl", url));
+
+        var exception = Assert.Throws<OptionsValidationException>(() => factory.CreateClient());
+
+        Assert.Contains("Application:PublicUrl is not valid", exception.Message);
+    }
+
     [Fact]
     public void WebProject_HasUserSecretsConfigured()
     {

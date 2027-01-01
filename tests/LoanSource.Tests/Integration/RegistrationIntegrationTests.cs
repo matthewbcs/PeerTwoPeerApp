@@ -2,6 +2,7 @@ using LoanSource.Application.Accounts;
 using LoanSource.Domain.Profiles;
 using LoanSource.Infrastructure.Identity;
 using LoanSource.Infrastructure.Persistence;
+using LoanSource.Tests.Email;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -50,9 +51,14 @@ public class RegistrationIntegrationTests(TestDatabase database)
         using var refused = await browser.SignInAsync(email, Password);
         Assert.DoesNotContain(email, await browser.GetHtmlAsync("/"));
 
-        await database.RunAsync(services => services.GetRequiredService<ApplicationDbContext>().Users
-            .Where(user => user.Email == email)
-            .ExecuteUpdateAsync(change => change.SetProperty(user => user.EmailConfirmed, true)));
+        var link = RecordingEmailSender.LinkIn(await database.Emails.WaitForAsync(email));
+        using var confirmed = await browser.ConfirmEmailAsync(link);
+        Assert.Equal("/Account/EmailConfirmed", SignInBrowser.RedirectOf(confirmed));
+        Assert.True((await FindAsync(email))!.User.EmailConfirmed);
+
+        using var again = await browser.ConfirmEmailAsync(link);
+        Assert.Contains("This link does not work", await again.Content.ReadAsStringAsync());
+
         using var signedIn = await browser.SignInAsync(email, Password);
         Assert.Contains(email, await browser.GetHtmlAsync("/"));
     }

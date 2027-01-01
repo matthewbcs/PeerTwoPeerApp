@@ -1,8 +1,11 @@
+using LoanSource.Application.Email;
 using LoanSource.Infrastructure.Identity;
 using LoanSource.Infrastructure.Persistence;
+using LoanSource.Tests.Email;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,6 +26,9 @@ public sealed class TestDatabase : IAsyncLifetime
     public WebApplicationFactory<Program> Application =>
         _application ?? throw new InvalidOperationException("The test database has not been created.");
 
+    /// <summary>The emails that the application would have sent.</summary>
+    internal RecordingEmailSender Emails { get; } = new();
+
     /// <summary>How many users there were before any test added one.</summary>
     public int UsersAfterStartup { get; private set; }
 
@@ -39,6 +45,7 @@ public sealed class TestDatabase : IAsyncLifetime
             builder.UseEnvironment("Development");
             builder.UseSetting("ConnectionStrings:DefaultConnection", TestSqlServer.ConnectionStringFor(_name));
             builder.UseSetting("Database:UpdateOnStartup", "true");
+            builder.ConfigureTestServices(services => services.AddSingleton<IEmailSender>(Emails));
         });
 
         // The first use of the services starts the application. It only logs a failed update, so this checks that

@@ -3,7 +3,7 @@
 LoanSource uses [ASP.NET Core Identity](https://learn.microsoft.com/aspnet/core/security/authentication/identity)
 for accounts, passwords and roles. Do not add another password table or hash passwords yourself.
 
-People can create an account, and sign in and out. Every page is still open to everyone. To create the tables on
+People can create an account, confirm its email address, and sign in and out. Every page is still open to everyone. To create the tables on
 your machine, see [Database tables](Database.md).
 
 ## Where things are
@@ -16,6 +16,7 @@ your machine, see [Database tables](Database.md).
 | Role names, `RoleNames` | `src/LoanSource.Application/Accounts` |
 | Creating the roles, `RoleSeeder` | `src/LoanSource.Infrastructure/Identity` |
 | Creating accounts, `IAccountRegistration` | `src/LoanSource.Application/Accounts`, implemented in `src/LoanSource.Infrastructure/Identity` |
+| Confirming email addresses, `IEmailConfirmation` | `src/LoanSource.Application/Accounts`, implemented in `src/LoanSource.Infrastructure/Identity` |
 | Setup and rules | `AddInfrastructure` in `src/LoanSource.Infrastructure/DependencyInjection.cs` |
 | The account pages, `AccountController` | `src/LoanSource.Web/Controllers`, with its pages in `Views/Account` |
 | Authentication and authorization middleware | `src/LoanSource.Web/Program.cs` |
@@ -32,14 +33,29 @@ The registration page is `/Account/Register`. It asks for an account type, an em
 - People can only choose from `AccountType`, which has no Admin. Never add it there.
 - An email address that is in use gets the same page as a new one, and the existing account is not changed. Keep it
   that way, because a different answer would show which email addresses are registered.
-- A new account cannot sign in until its email address is confirmed. The application does not send the
-  confirmation email yet; KAN-23 adds it.
+- A new account cannot sign in until its email address is confirmed.
 
-Until then, confirm an account on your own machine in SQL Server Management Studio:
+## Confirming an email address
 
-```sql
-UPDATE LoanSource.dbo.AspNetUsers SET EmailConfirmed = 1 WHERE Email = 'you@example.com';
-```
+Registration emails a link to `/Account/ConfirmEmail`. To see the email on your own machine, start smtp4dev first, as
+[Email](Email.md#see-emails-on-your-machine) explains.
+
+- The link works once, for 24 hours. The token in it comes from Identity.
+- Opening the link changes nothing. The button on the page confirms the address, because some email programs open
+  every link to check it.
+- A link that is wrong, expired or used shows one page for every reason, with a button to get a new link.
+- `/Account/ResendConfirmation` sends a new link. It shows the same page whether or not the account exists. An
+  account gets at most one email a minute.
+- `EmailConfirmationWorker` looks up the account and sends the email in the background, so that the time a page takes
+  does not show whether the account exists. If sending fails, it logs an error, and the person can ask for a new link.
+  Emails that are still waiting when the application stops are lost.
+- On a server, set `Application:PublicUrl`. Without it no link is sent, and an error is logged. The application does
+  not use the address in the request there, because a visitor can change it and so send someone a link to another site.
+- The links stop working if ASP.NET Core's
+  [data protection keys](https://learn.microsoft.com/aspnet/core/security/data-protection/configuration/overview) are
+  lost. Keep them in lasting, shared storage on a server.
+- Never log a confirmation link or its token. The token is in the query string, so also leave query strings out of the
+  web server's own logs.
 
 ## Signing in and out
 

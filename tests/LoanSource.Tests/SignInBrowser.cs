@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace LoanSource.Tests;
 
-/// <summary>Fills in the registration, sign-in and sign-out forms as a browser would, with cookies and antiforgery tokens.</summary>
+/// <summary>Fills in the registration, confirmation, sign-in and sign-out forms as a browser would, with cookies and antiforgery tokens.</summary>
 public sealed class SignInBrowser(WebApplicationFactory<Program> factory) : IDisposable
 {
     public HttpClient Client { get; } =
@@ -44,6 +44,29 @@ public sealed class SignInBrowser(WebApplicationFactory<Program> factory) : IDis
             new("__RequestVerificationToken", TokenIn(await GetHtmlAsync("/Account/Register"))),
             .. extra
         ]));
+
+    public async Task<HttpResponseMessage> ResendConfirmationAsync(string email) =>
+        await Client.PostAsync("/Account/ResendConfirmation", new FormUrlEncodedContent(
+        [
+            new("Email", email),
+            new("__RequestVerificationToken", TokenIn(await GetHtmlAsync("/Account/ResendConfirmation")))
+        ]));
+
+    /// <summary>Opens the link from a confirmation email and presses the button on the page.</summary>
+    public async Task<HttpResponseMessage> ConfirmEmailAsync(Uri link)
+    {
+        var html = await GetHtmlAsync(link.PathAndQuery);
+
+        return await Client.PostAsync("/Account/ConfirmEmail", new FormUrlEncodedContent(
+        [
+            new("UserId", HiddenValue("UserId")),
+            new("Token", HiddenValue("Token")),
+            new("__RequestVerificationToken", TokenIn(html))
+        ]));
+
+        string HiddenValue(string name) =>
+            WebUtility.HtmlDecode(Regex.Match(html, $"name=\"{name}\" value=\"([^\"]*)\"").Groups[1].Value);
+    }
 
     public async Task<HttpResponseMessage> SignOutAsync() =>
         await Client.PostAsync("/Account/Logout", new FormUrlEncodedContent(

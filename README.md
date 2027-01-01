@@ -2,8 +2,7 @@
 
 LoanSource is an ASP.NET Core MVC application on .NET 10. So far it contains the application foundation:
 the page layout, settings, logging, error handling, health checks, the database tables for user accounts, and
-pages to create an account and sign in and out. The dashboard shows sample data. New accounts need a confirmed
-email address to sign in, and the confirmation email does not exist yet. See [User accounts](Docs/Identity.md#creating-an-account).
+pages to create an account, confirm its email address, and sign in and out. The dashboard shows sample data.
 
 ## What you need
 
@@ -65,8 +64,9 @@ the tables.
 
 ## Email
 
-No page sends an email yet. When one does, a free tool on your machine can catch the emails and show them, so you
-do not need an email account. [Email](Docs/Email.md) explains how to set it up.
+A new account can only sign in after opening the link in its confirmation email. A free tool on your machine
+catches the emails and shows them, so you do not need an email account. Start it before you create an account.
+[Email](Docs/Email.md) explains how to set it up.
 
 ## Settings and secrets
 
@@ -104,6 +104,7 @@ requests to it, so they need no running site or browser.
 | `ProjectBoundaryTests` | Each project only uses the projects it is allowed to |
 | `SmtpEmailSenderTests` | Emails reach a test email server, and failures reveal nothing private |
 | `SignInTests` | People can sign in and out, and a failed sign-in never shows whether an account exists |
+| `EmailConfirmationTests` | A confirmation link works once and only for its own account, and asking for a new one never shows whether an account exists |
 | `RegistrationTests` | The registration page checks its input, refuses Admin, and never shows whether an account exists |
 | `RegistrationIntegrationTests` | Registration saves the user, role and profile together in a real SQL Server, or nothing |
 | `RoleSeederTests` | Missing roles are created once, and a failure is reported |

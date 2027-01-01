@@ -1,0 +1,16 @@
+@model ConfirmEmailViewModel
+@{
+    Layout = "_AccountLayout";
+    ViewData["Title"] = "Confirm your email address";
+}
+
+<h1>Confirm your email address</h1>
+
+@* Opening the link is not enough, because some email programs open every link to check it. That would use it up. *@
+<p>Select the button to finish setting up your account.</p>
+
+<form class="form" asp-action="ConfirmEmail" method="post">
+    <input asp-for="UserId" type="hidden" />
+    <input asp-for="Token" type="hidden" />
+    <button class="button" type="submit">Confirm email address</button>
+</form>
