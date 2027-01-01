@@ -2,7 +2,7 @@
 
 LoanSource is an ASP.NET Core MVC application on .NET 10. So far it contains the application foundation:
 the page layout, settings, logging, error handling, health checks, the database tables for user accounts, and
-pages to create an account, confirm its email address, and sign in and out. The dashboard shows sample data.
+pages to create an account, confirm its email address, reset a forgotten password, and sign in and out. The dashboard shows sample data.
 
 ## What you need
 
@@ -105,8 +105,9 @@ requests to it, so they need no running site or browser.
 | `SmtpEmailSenderTests` | Emails reach a test email server, and failures reveal nothing private |
 | `SignInTests` | People can sign in and out, and a failed sign-in never shows whether an account exists |
 | `EmailConfirmationTests` | A confirmation link works once and only for its own account, and asking for a new one never shows whether an account exists |
+| `PasswordResetTests` | A reset link replaces the password once and only for its own account, and asking for one never shows whether an account exists |
 | `RegistrationTests` | The registration page checks its input, refuses Admin, and never shows whether an account exists |
-| `RegistrationIntegrationTests` | Registration saves the user, role and profile together in a real SQL Server, or nothing |
+| `RegistrationIntegrationTests` | Registration saves the user, role and profile together in a real SQL Server, or nothing, and a forgotten password can be replaced |
 | `RoleSeederTests` | Missing roles are created once, and a failure is reported |
 
 The three integration test classes create a temporary database and delete it afterwards. They never use your own.

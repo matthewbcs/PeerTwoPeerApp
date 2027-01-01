@@ -8,7 +8,7 @@ internal sealed class RecordingEmailSender : IEmailSender
 {
     public ConcurrentQueue<EmailMessage> Sent { get; } = new();
 
-    /// <summary>Waits for the first email to this address, because confirmation emails are sent in the background.</summary>
+    /// <summary>Waits for the first email to this address, because account emails are sent in the background.</summary>
     public async Task<EmailMessage> WaitForAsync(string to)
     {
         var giveUp = DateTime.UtcNow.AddSeconds(15);
@@ -24,7 +24,7 @@ internal sealed class RecordingEmailSender : IEmailSender
         }
     }
 
-    /// <summary>The confirmation link in an email.</summary>
+    /// <summary>The link in an account email.</summary>
     public static Uri LinkIn(EmailMessage message) =>
         new(Assert.Single(message.TextBody.Split('\n'), line => line.StartsWith("http")).Trim());
 

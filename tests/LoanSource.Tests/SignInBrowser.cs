@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace LoanSource.Tests;
 
-/// <summary>Fills in the registration, confirmation, sign-in and sign-out forms as a browser would, with cookies and antiforgery tokens.</summary>
+/// <summary>Fills in the registration, confirmation, password reset, sign-in and sign-out forms as a browser would, with cookies and antiforgery tokens.</summary>
 public sealed class SignInBrowser(WebApplicationFactory<Program> factory) : IDisposable
 {
     public HttpClient Client { get; } =
@@ -59,18 +59,40 @@ public sealed class SignInBrowser(WebApplicationFactory<Program> factory) : IDis
 
         return await Client.PostAsync("/Account/ConfirmEmail", new FormUrlEncodedContent(
         [
-            new("UserId", HiddenValue("UserId")),
-            new("Token", HiddenValue("Token")),
+            new("UserId", HiddenValue(html, "UserId")),
+            new("Token", HiddenValue(html, "Token")),
             new("__RequestVerificationToken", TokenIn(html))
         ]));
-
-        string HiddenValue(string name) =>
-            WebUtility.HtmlDecode(Regex.Match(html, $"name=\"{name}\" value=\"([^\"]*)\"").Groups[1].Value);
     }
+
+    public async Task<HttpResponseMessage> ForgotPasswordAsync(string email) =>
+        await Client.PostAsync("/Account/ForgotPassword", new FormUrlEncodedContent(
+        [
+            new("Email", email),
+            new("__RequestVerificationToken", TokenIn(await GetHtmlAsync("/Account/ForgotPassword")))
+        ]));
+
+    /// <summary>Opens the link from a password reset email and sends the form on the page.</summary>
+    public async Task<HttpResponseMessage> ResetPasswordAsync(Uri link, string password, string? confirm = null) =>
+        await SendResetFormAsync(await GetHtmlAsync(link.PathAndQuery), password, confirm);
+
+    /// <param name="html">The page with the form, which can be older than the link's last use.</param>
+    public async Task<HttpResponseMessage> SendResetFormAsync(string html, string password, string? confirm = null) =>
+        await Client.PostAsync("/Account/ResetPassword", new FormUrlEncodedContent(
+        [
+            new("UserId", HiddenValue(html, "UserId")),
+            new("Token", HiddenValue(html, "Token")),
+            new("Password", password),
+            new("ConfirmPassword", confirm ?? password),
+            new("__RequestVerificationToken", TokenIn(html))
+        ]));
 
     public async Task<HttpResponseMessage> SignOutAsync() =>
         await Client.PostAsync("/Account/Logout", new FormUrlEncodedContent(
             [new("__RequestVerificationToken", TokenIn(await GetHtmlAsync("/")))]));
+
+    private static string HiddenValue(string html, string name) =>
+        WebUtility.HtmlDecode(Regex.Match(html, $"name=\"{name}\" value=\"([^\"]*)\"").Groups[1].Value);
 
     public static string TokenIn(string html)
     {

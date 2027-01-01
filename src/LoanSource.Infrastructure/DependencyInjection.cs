@@ -44,8 +44,9 @@ public static class DependencyInjection
         services.AddScoped<IAccountRegistration, AccountRegistration>();
 
         services.AddScoped<IEmailConfirmation, EmailConfirmation>();
-        services.AddSingleton<EmailConfirmationQueue>();
-        services.AddHostedService<EmailConfirmationWorker>();
+        services.AddScoped<IPasswordReset, PasswordReset>();
+        services.AddSingleton<AccountEmailQueue>();
+        services.AddHostedService<AccountEmailWorker>();
         services.AddMemoryCache();
 
         // Checked when an email is sent, not at startup, so the application runs without an email provider.

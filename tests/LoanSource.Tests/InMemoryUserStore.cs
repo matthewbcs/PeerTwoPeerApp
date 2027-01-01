@@ -3,9 +3,10 @@ using Microsoft.AspNetCore.Identity;
 
 namespace LoanSource.Tests;
 
-/// <summary>The parts of a user store that signing in and confirming an email address need.</summary>
+/// <summary>The parts of a user store that signing in, confirming an email address and resetting a password need.</summary>
 internal sealed class InMemoryUserStore :
-    IUserPasswordStore<ApplicationUser>, IUserEmailStore<ApplicationUser>, IUserLockoutStore<ApplicationUser>
+    IUserPasswordStore<ApplicationUser>, IUserEmailStore<ApplicationUser>, IUserLockoutStore<ApplicationUser>,
+    IUserSecurityStampStore<ApplicationUser>
 {
     private readonly List<ApplicationUser> _users = [];
 
@@ -51,6 +52,9 @@ internal sealed class InMemoryUserStore :
     public Task<bool> HasPasswordAsync(ApplicationUser user, CancellationToken cancellationToken) =>
         Task.FromResult(user.PasswordHash is not null);
 
+    public Task<string?> GetSecurityStampAsync(ApplicationUser user, CancellationToken cancellationToken) =>
+        Task.FromResult(user.SecurityStamp);
+
     public Task<DateTimeOffset?> GetLockoutEndDateAsync(ApplicationUser user, CancellationToken cancellationToken) =>
         Task.FromResult(user.LockoutEnd);
 
@@ -80,6 +84,9 @@ internal sealed class InMemoryUserStore :
 
     public Task SetPasswordHashAsync(ApplicationUser user, string? hash, CancellationToken cancellationToken) =>
         Set(() => user.PasswordHash = hash);
+
+    public Task SetSecurityStampAsync(ApplicationUser user, string stamp, CancellationToken cancellationToken) =>
+        Set(() => user.SecurityStamp = stamp);
 
     public Task SetLockoutEndDateAsync(ApplicationUser user, DateTimeOffset? end, CancellationToken cancellationToken) =>
         Set(() => user.LockoutEnd = end);

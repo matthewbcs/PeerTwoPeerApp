@@ -1,5 +1,3 @@
-using System.Buffers.Text;
-using System.Text;
 using LoanSource.Application.Accounts;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
@@ -7,12 +5,12 @@ using Microsoft.Extensions.Logging;
 namespace LoanSource.Infrastructure.Identity;
 
 internal sealed class EmailConfirmation(
-    EmailConfirmationQueue queue, UserManager<ApplicationUser> users, ILogger<EmailConfirmation> logger)
+    AccountEmailQueue queue, UserManager<ApplicationUser> users, ILogger<EmailConfirmation> logger)
     : IEmailConfirmation
 {
     public void QueueEmail(string email, Uri confirmationPage)
     {
-        if (!queue.TryAdd(new EmailConfirmationRequest(email, confirmationPage)))
+        if (!queue.TryAdd(new AccountEmailRequest(AccountEmailKind.Confirmation, email, confirmationPage)))
         {
             logger.LogWarning("A confirmation email was not sent, because too many are waiting");
         }
@@ -20,7 +18,7 @@ internal sealed class EmailConfirmation(
 
     public async Task<bool> ConfirmAsync(string? userId, string? token)
     {
-        if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(token) || DecodeToken(token) is not { } decoded)
+        if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(token) || AccountLinkToken.Decode(token) is not { } decoded)
         {
             return false;
         }
@@ -38,20 +36,5 @@ internal sealed class EmailConfirmation(
 
         logger.LogInformation("Confirmed the email address of account {UserId}", user.Id);
         return true;
-    }
-
-    /// <summary>Identity's tokens contain characters that some email programs break in a link.</summary>
-    public static string EncodeToken(string token) => Base64Url.EncodeToString(Encoding.UTF8.GetBytes(token));
-
-    private static string? DecodeToken(string token)
-    {
-        try
-        {
-            return Encoding.UTF8.GetString(Base64Url.DecodeFromChars(token));
-        }
-        catch (FormatException)
-        {
-            return null;
-        }
     }
 }

@@ -3,7 +3,7 @@
 LoanSource uses [ASP.NET Core Identity](https://learn.microsoft.com/aspnet/core/security/authentication/identity)
 for accounts, passwords and roles. Do not add another password table or hash passwords yourself.
 
-People can create an account, confirm its email address, and sign in and out. Every page is still open to everyone. To create the tables on
+People can create an account, confirm its email address, reset a forgotten password, and sign in and out. Every page is still open to everyone. To create the tables on
 your machine, see [Database tables](Database.md).
 
 ## Where things are
@@ -17,6 +17,7 @@ your machine, see [Database tables](Database.md).
 | Creating the roles, `RoleSeeder` | `src/LoanSource.Infrastructure/Identity` |
 | Creating accounts, `IAccountRegistration` | `src/LoanSource.Application/Accounts`, implemented in `src/LoanSource.Infrastructure/Identity` |
 | Confirming email addresses, `IEmailConfirmation` | `src/LoanSource.Application/Accounts`, implemented in `src/LoanSource.Infrastructure/Identity` |
+| Resetting passwords, `IPasswordReset` | `src/LoanSource.Application/Accounts`, implemented in `src/LoanSource.Infrastructure/Identity` |
 | Setup and rules | `AddInfrastructure` in `src/LoanSource.Infrastructure/DependencyInjection.cs` |
 | The account pages, `AccountController` | `src/LoanSource.Web/Controllers`, with its pages in `Views/Account` |
 | Authentication and authorization middleware | `src/LoanSource.Web/Program.cs` |
@@ -46,7 +47,7 @@ Registration emails a link to `/Account/ConfirmEmail`. To see the email on your 
 - A link that is wrong, expired or used shows one page for every reason, with a button to get a new link.
 - `/Account/ResendConfirmation` sends a new link. It shows the same page whether or not the account exists. An
   account gets at most one email a minute.
-- `EmailConfirmationWorker` looks up the account and sends the email in the background, so that the time a page takes
+- `AccountEmailWorker` looks up the account and sends the email in the background, so that the time a page takes
   does not show whether the account exists. If sending fails, it logs an error, and the person can ask for a new link.
   Emails that are still waiting when the application stops are lost.
 - On a server, set `Application:PublicUrl`. Without it no link is sent, and an error is logged. The application does
@@ -56,6 +57,22 @@ Registration emails a link to `/Account/ConfirmEmail`. To see the email on your 
   lost. Keep them in lasting, shared storage on a server.
 - Never log a confirmation link or its token. The token is in the query string, so also leave query strings out of the
   web server's own logs.
+
+## Resetting a forgotten password
+
+**Forgotten your password?** on the sign-in page opens `/Account/ForgotPassword`, which emails a link to
+`/Account/ResetPassword`. The points above about the background email, `Application:PublicUrl`, the data protection
+keys and logging apply to these links too.
+
+- The page shows the same answer for every email address. Keep it that way, because a different one would show which
+  email addresses are registered.
+- Only an account with a confirmed email address gets a link, because the others cannot sign in with a new password
+  either. An account gets at most one reset email a minute.
+- The link works once, for 24 hours. Opening it, or entering a password that does not meet the rules, does not use it
+  up. A link that is wrong, expired or used shows one page for every reason.
+- A reset changes the account's security stamp. That makes every earlier link fail, and signs the account out in other
+  browsers within 30 minutes.
+- A reset also ends a lockout that came from wrong passwords. A lockout that lasts longer than that stays.
 
 ## Signing in and out
 

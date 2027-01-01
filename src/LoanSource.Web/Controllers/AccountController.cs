@@ -10,10 +10,10 @@ using Microsoft.Extensions.Options;
 
 namespace LoanSource.Web.Controllers;
 
-/// <summary>Creates accounts, confirms their email addresses, and signs people in and out. The action names match the paths that Identity's cookie uses by default.</summary>
+/// <summary>Creates accounts, confirms their email addresses, resets forgotten passwords, and signs people in and out. The action names match the paths that Identity's cookie uses by default.</summary>
 public class AccountController(
     SignInManager<ApplicationUser> signInManager, IAccountRegistration registration,
-    IEmailConfirmation emailConfirmation, IOptions<ApplicationOptions> applicationOptions,
+    IEmailConfirmation emailConfirmation, IPasswordReset passwordReset, IOptions<ApplicationOptions> applicationOptions,
     IWebHostEnvironment environment, ILogger<AccountController> logger) : Controller
 {
     /// <summary>The only message for a failed sign-in, so that it never tells which accounts exist.</summary>
@@ -108,9 +108,7 @@ public class AccountController(
     [HttpGet]
     public IActionResult ConfirmEmail(ConfirmEmailViewModel model)
     {
-        // The address of this page contains the token, so keep it out of other requests. The antiforgery token in the
-        // form already keeps the page out of caches.
-        Response.Headers["Referrer-Policy"] = "no-referrer";
+        HideAddressFromOtherSites();
 
         return string.IsNullOrEmpty(model.UserId) || string.IsNullOrEmpty(model.Token)
             ? View("ConfirmEmailFailed")
@@ -147,6 +145,69 @@ public class AccountController(
     [HttpGet]
     public IActionResult ConfirmationSent() => View();
 
+    [HttpGet]
+    public IActionResult ForgotPassword() => View(new ForgotPasswordViewModel());
+
+    [HttpPost]
+    [ReloadOnInvalidAntiforgeryToken(nameof(ForgotPassword))]
+    public IActionResult ForgotPassword(ForgotPasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        if (FindPublicAddress(nameof(ResetPassword)) is { } page)
+        {
+            passwordReset.QueueEmail(model.Email, page);
+        }
+
+        return RedirectToAction(nameof(PasswordResetSent));
+    }
+
+    [HttpGet]
+    public IActionResult PasswordResetSent() => View();
+
+    /// <summary>Opens from the link in the email. Opening it does not use the link up.</summary>
+    [HttpGet]
+    public async Task<IActionResult> ResetPassword(string? userId, string? token)
+    {
+        HideAddressFromOtherSites();
+
+        return await passwordReset.IsLinkValidAsync(userId, token)
+            ? View(new ResetPasswordViewModel { UserId = userId, Token = token })
+            : View("ResetPasswordFailed");
+    }
+
+    [HttpPost]
+    [ReloadOnInvalidAntiforgeryToken(nameof(ResetPassword))]
+    public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var result = await passwordReset.ResetAsync(model.UserId, model.Token, model.Password);
+
+        switch (result.Status)
+        {
+            case PasswordResetStatus.Succeeded:
+                return RedirectToAction(nameof(PasswordChanged));
+
+            case PasswordResetStatus.PasswordRejected:
+                // The page shows one message per field.
+                ModelState.AddModelError(nameof(model.Password), string.Join(" ", result.PasswordErrors));
+                return View(model);
+
+            default:
+                return View("ResetPasswordFailed");
+        }
+    }
+
+    [HttpGet]
+    public IActionResult PasswordChanged() => View();
+
     [HttpPost]
     [ReloadOnInvalidAntiforgeryToken]
     public async Task<IActionResult> Logout()
@@ -156,7 +217,21 @@ public class AccountController(
         return RedirectToAction(nameof(Login));
     }
 
+    /// <summary>
+    /// For pages with a token in their address. The antiforgery token in their forms already keeps them out of caches.
+    /// </summary>
+    private void HideAddressFromOtherSites() => Response.Headers["Referrer-Policy"] = "no-referrer";
+
     private void QueueConfirmationEmail(string email)
+    {
+        if (FindPublicAddress(nameof(ConfirmEmail)) is { } page)
+        {
+            emailConfirmation.QueueEmail(email, page);
+        }
+    }
+
+    /// <summary>The full address of an account page, for a link in an email. Null when the site's address is not set.</summary>
+    private Uri? FindPublicAddress(string action)
     {
         var site = applicationOptions.Value.PublicUrl;
         if (site.Length == 0)
@@ -166,14 +241,14 @@ public class AccountController(
             if (!environment.IsDevelopment())
             {
                 logger.LogError(
-                    "A confirmation email was not sent, because Application:PublicUrl is missing. See Docs/Configuration.md");
-                return;
+                    "An account email was not sent, because Application:PublicUrl is missing. See Docs/Configuration.md");
+                return null;
             }
 
             site = $"{Request.Scheme}://{Request.Host}";
         }
 
-        emailConfirmation.QueueEmail(email, new Uri(new Uri(site), Url.Action(nameof(ConfirmEmail))));
+        return new Uri(new Uri(site), Url.Action(action));
     }
 
     private async Task<bool> PasswordSignInAsync(string email, string password)

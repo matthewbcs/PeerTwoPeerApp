@@ -64,6 +64,36 @@ public class RegistrationIntegrationTests(TestDatabase database)
     }
 
     [SqlServerFact]
+    public async Task ForgottenPassword_IsReplacedThroughTheLink()
+    {
+        const string newPassword = "New-pass-2";
+        var userId = await database.AddUserAsync();
+        var email = await database.RunAsync(async services =>
+        {
+            var users = services.GetRequiredService<UserManager<ApplicationUser>>();
+            var user = (await users.FindByIdAsync(userId))!;
+            user.EmailConfirmed = true;
+            Assert.True((await users.AddPasswordAsync(user, Password)).Succeeded);
+            return user.Email!;
+        });
+        using var browser = new SignInBrowser(database.Application);
+
+        using var requested = await browser.ForgotPasswordAsync(email);
+        var link = RecordingEmailSender.LinkIn(await database.Emails.WaitForAsync(email));
+        var form = await browser.GetHtmlAsync(link.PathAndQuery);
+        using var reset = await browser.SendResetFormAsync(form, newPassword);
+        Assert.Equal("/Account/PasswordChanged", SignInBrowser.RedirectOf(reset));
+
+        using var again = await browser.SendResetFormAsync(form, "Third-pass-3");
+        Assert.Contains("This link does not work", await again.Content.ReadAsStringAsync());
+
+        using var oldPassword = await browser.SignInAsync(email, Password);
+        Assert.DoesNotContain(email, await browser.GetHtmlAsync("/"));
+        using var signedIn = await browser.SignInAsync(email, newPassword);
+        Assert.Contains(email, await browser.GetHtmlAsync("/"));
+    }
+
+    [SqlServerFact]
     public async Task EmailInUse_LeavesTheAccountAsItWas()
     {
         var email = NewEmail();
