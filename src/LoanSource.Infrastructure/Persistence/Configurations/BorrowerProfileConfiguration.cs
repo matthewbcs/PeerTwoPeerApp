@@ -18,6 +18,8 @@ internal sealed class BorrowerProfileConfiguration : IEntityTypeConfiguration<Bo
             .HasForeignKey<BorrowerProfile>(profile => profile.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.Property(profile => profile.FirstName).HasMaxLength(PersonName.MaxLength);
+        builder.Property(profile => profile.LastName).HasMaxLength(PersonName.MaxLength);
         builder.Property(profile => profile.CreatedAtUtc).HasPrecision(3).HasDefaultValueSql("SYSUTCDATETIME()");
         builder.Property(profile => profile.UpdatedAtUtc).HasPrecision(3);
     }

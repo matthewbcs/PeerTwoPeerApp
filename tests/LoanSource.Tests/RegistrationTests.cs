@@ -1,5 +1,6 @@
 using System.Net;
 using LoanSource.Application.Accounts;
+using LoanSource.Domain.Profiles;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -54,7 +55,9 @@ public sealed class RegistrationTests : IDisposable
 
         Assert.Equal("/Account/Registered", SignInBrowser.RedirectOf(response));
         Assert.Contains("Confirm your email address", await _browser.GetHtmlAsync("/Account/Registered"));
-        Assert.Equal((expected, Email, Password), Assert.Single(_registration.Calls));
+        Assert.Equal(
+            (expected, Email, Password, SignInBrowser.FirstName, SignInBrowser.LastName),
+            Assert.Single(_registration.Calls));
         Assert.Equal((Email, "http://localhost/Account/ConfirmEmail"), Assert.Single(_confirmation.Queued));
     }
 
@@ -84,6 +87,35 @@ public sealed class RegistrationTests : IDisposable
         Assert.Empty(_registration.Calls);
     }
 
+    [Theory]
+    [InlineData("Borrower", "", "", "Enter your first name.", "Enter your last name.")]
+    [InlineData("Investor", "", "", "Enter your first name.", "Enter your last name.")]
+    [InlineData("Borrower", "   ", "Smith", "Enter your first name.")]
+    [InlineData("Investor", "Ann", "   ", "Enter your last name.")]
+    public async Task MissingName_IsRefused(string choice, string firstName, string lastName, params string[] messages)
+    {
+        using var response = await _browser.RegisterAsync(choice, Email, Password, null, firstName, lastName);
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.All(messages, message => Assert.Contains(message, html));
+        Assert.Empty(_registration.Calls);
+    }
+
+    [Fact]
+    public async Task NameLength_IsLimitedToWhatTheDatabaseKeeps()
+    {
+        var longest = new string('a', PersonName.MaxLength);
+
+        using var refused = await _browser.RegisterAsync("Borrower", Email, Password, null, longest + "a", longest + "a");
+        var html = await refused.Content.ReadAsStringAsync();
+        Assert.Contains("Enter a first name with at most 100 characters.", html);
+        Assert.Contains("Enter a last name with at most 100 characters.", html);
+        Assert.Empty(_registration.Calls);
+
+        using var accepted = await _browser.RegisterAsync("Borrower", Email, Password, null, longest, longest);
+        Assert.Single(_registration.Calls);
+    }
+
     [Fact]
     public async Task EmailInUse_GetsTheSameAnswerAsANewOne()
     {
@@ -105,8 +137,10 @@ public sealed class RegistrationTests : IDisposable
         var html = await response.Content.ReadAsStringAsync();
 
         Assert.Contains("Too short. Needs a digit.", html);
-        // The choice and the address are kept. The password is not sent back.
+        // The choice, the names and the address are kept. The password is not sent back.
         Assert.Matches("value=\"Investor\"[^>]*checked|checked[^>]*value=\"Investor\"", html);
+        Assert.Contains(SignInBrowser.FirstName, html);
+        Assert.Contains(SignInBrowser.LastName, html);
         Assert.Contains(Email, html);
         Assert.DoesNotContain("weak", html);
         Assert.Empty(_confirmation.Queued);
@@ -116,7 +150,7 @@ public sealed class RegistrationTests : IDisposable
     public async Task FormWithoutAToken_ChangesNothing()
     {
         using var response = await _browser.Client.PostAsync("/Account/Register",
-            new FormUrlEncodedContent([new("AccountType", "Borrower"), new("Email", Email),
+            new FormUrlEncodedContent([new("AccountType", "Borrower"), new("FirstName", "Ann"), new("LastName", "Smith"), new("Email", Email),
                 new("Password", Password), new("ConfirmPassword", Password)]));
 
         Assert.Equal("/Account/Register", SignInBrowser.RedirectOf(response));
@@ -134,14 +168,15 @@ public sealed class RegistrationTests : IDisposable
 
     private sealed class FakeRegistration : IAccountRegistration
     {
-        public List<(AccountType, string, string)> Calls { get; } = [];
+        public List<(AccountType, string, string, string, string)> Calls { get; } = [];
 
         public RegistrationResult Result { get; set; } = new(RegistrationStatus.Created);
 
         public Task<RegistrationResult> RegisterAsync(
-            AccountType accountType, string email, string password, CancellationToken cancellationToken = default)
+            AccountType accountType, string email, string password, string firstName, string lastName,
+            CancellationToken cancellationToken = default)
         {
-            Calls.Add((accountType, email, password));
+            Calls.Add((accountType, email, password, firstName, lastName));
             return Task.FromResult(Result);
         }
     }

@@ -4,8 +4,8 @@ The tests in `tests/LoanSource.Tests/Integration` use a real SQL Server. They ch
 user accounts, registration, email confirmation, password resets, the roles, which pages each type of account can
 open, and `/health/ready`. Emails are kept in memory, so nothing is sent.
 
-They never use your `LoanSource` database. Each run creates a database named `LoanSource_Tests_` followed by a
-random ID, and deletes it at the end.
+They never use your `LoanSource` database. Each run creates databases named `LoanSource_Tests_` followed by a
+random ID, and deletes them at the end.
 
 ## Run them
 

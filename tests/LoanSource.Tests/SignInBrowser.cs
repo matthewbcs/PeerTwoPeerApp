@@ -31,13 +31,19 @@ public sealed class SignInBrowser(WebApplicationFactory<Program> factory) : IDis
         ]));
     }
 
+    /// <summary>The names that new accounts get by default. They are unusual, so a page that shows them is noticed.</summary>
+    public const string FirstName = "Ottoline";
+    public const string LastName = "Featherstonehaugh";
+
     /// <param name="extra">Fields that the form does not have, as someone could add them by hand.</param>
     public async Task<HttpResponseMessage> RegisterAsync(
         string accountType, string email, string password, string? confirm = null,
-        params KeyValuePair<string, string>[] extra) =>
+        string firstName = FirstName, string lastName = LastName, params KeyValuePair<string, string>[] extra) =>
         await Client.PostAsync("/Account/Register", new FormUrlEncodedContent(
         [
             new("AccountType", accountType),
+            new("FirstName", firstName),
+            new("LastName", lastName),
             new("Email", email),
             new("Password", password),
             new("ConfirmPassword", confirm ?? password),

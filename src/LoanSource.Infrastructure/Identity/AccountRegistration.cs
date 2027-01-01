@@ -12,13 +12,23 @@ internal sealed class AccountRegistration(
     : IAccountRegistration
 {
     public async Task<RegistrationResult> RegisterAsync(
-        AccountType accountType, string email, string password, CancellationToken cancellationToken = default)
+        AccountType accountType, string email, string password, string firstName, string lastName,
+        CancellationToken cancellationToken = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(firstName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(lastName);
+        firstName = firstName.Trim();
+        lastName = lastName.Trim();
+
         var user = new ApplicationUser { UserName = email, Email = email };
         var (role, profile) = accountType switch
         {
-            AccountType.Borrower => (RoleNames.Borrower, (object)new BorrowerProfile { UserId = user.Id }),
-            AccountType.Investor => (RoleNames.Investor, new InvestorProfile { UserId = user.Id }),
+            AccountType.Borrower => (
+                RoleNames.Borrower,
+                (object)new BorrowerProfile { UserId = user.Id, FirstName = firstName, LastName = lastName }),
+            AccountType.Investor => (
+                RoleNames.Investor,
+                new InvestorProfile { UserId = user.Id, FirstName = firstName, LastName = lastName }),
             _ => throw new ArgumentOutOfRangeException(nameof(accountType), accountType, "Nobody can register this account type.")
         };
 

@@ -34,8 +34,8 @@ public class RegistrationIntegrationTests(TestDatabase database)
         Assert.Null(await FindAsync(email));
 
         // Extra fields are ignored.
-        using var asExtra = await browser.RegisterAsync("Borrower", email, Password, null,
-            new("Role", "Admin"), new("Roles", "Admin"), new("EmailConfirmed", "true"));
+        using var asExtra = await browser.RegisterAsync("Borrower", email, Password,
+            extra: [new("Role", "Admin"), new("Roles", "Admin"), new("EmailConfirmed", "true")]);
         var account = await FindAsync(email);
         Assert.Equal(["Borrower"], account!.Roles);
         Assert.False(account.User.EmailConfirmed);
@@ -162,16 +162,29 @@ public class RegistrationIntegrationTests(TestDatabase database)
         var email = "o'" + NewEmail();
         using var browser = new SignInBrowser(database.Application);
 
-        using var response = await browser.RegisterAsync(type, email, Password);
+        using var response = await browser.RegisterAsync(type, email, Password, null, " Zoë ", "O'Brien-Łukasz ");
 
         Assert.Equal("/Account/Registered", SignInBrowser.RedirectOf(response));
         var account = await FindAsync(email);
         Assert.NotNull(account);
         Assert.Equal([type], account.Roles);
         Assert.Equal((borrowers, investors), (account.Borrowers, account.Investors));
+        Assert.Equal(("Zoë", "O'Brien-Łukasz"), account.Name);
         Assert.False(account.User.EmailConfirmed);
         Assert.NotNull(account.User.PasswordHash);
         Assert.DoesNotContain(Password, account.User.PasswordHash);
+    }
+
+    [SqlServerFact]
+    public async Task BlankName_IsRefusedBeforeAnythingIsSaved()
+    {
+        var email = NewEmail();
+
+        await Assert.ThrowsAsync<ArgumentException>(() => database.RunAsync(services =>
+            services.GetRequiredService<IAccountRegistration>()
+                .RegisterAsync(AccountType.Borrower, email, Password, "Ann", " ")));
+
+        Assert.Null(await FindAsync(email));
     }
 
     private static string NewEmail() => $"{Guid.NewGuid():N}@example.com";
@@ -183,7 +196,8 @@ public class RegistrationIntegrationTests(TestDatabase database)
         WebApplicationFactory<Program> application, AccountType type, string email, string password)
     {
         await using var scope = application.Services.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<IAccountRegistration>().RegisterAsync(type, email, password);
+        return await scope.ServiceProvider.GetRequiredService<IAccountRegistration>()
+            .RegisterAsync(type, email, password, "Ann", "Smith");
     }
 
     private Task<Account?> FindAsync(string email) => database.RunAsync(async services =>
@@ -195,14 +209,15 @@ public class RegistrationIntegrationTests(TestDatabase database)
         }
 
         var context = services.GetRequiredService<ApplicationDbContext>();
-        return new Account(
-            user,
-            await users.GetRolesAsync(user),
-            await context.BorrowerProfiles.CountAsync(profile => profile.UserId == user.Id),
-            await context.InvestorProfiles.CountAsync(profile => profile.UserId == user.Id));
+        var borrowers = await context.BorrowerProfiles.Where(profile => profile.UserId == user.Id).ToListAsync();
+        var investors = await context.InvestorProfiles.Where(profile => profile.UserId == user.Id).ToListAsync();
+        var name = borrowers.Select(profile => (profile.FirstName, profile.LastName))
+            .Concat(investors.Select(profile => (profile.FirstName, profile.LastName)))
+            .Single();
+        return new Account(user, await users.GetRolesAsync(user), borrowers.Count, investors.Count, name);
     });
 
-    private sealed record Account(ApplicationUser User, IList<string> Roles, int Borrowers, int Investors);
+    private sealed record Account(ApplicationUser User, IList<string> Roles, int Borrowers, int Investors, (string? First, string? Last) Name);
 
     private sealed class FailProfiles : SaveChangesInterceptor
     {

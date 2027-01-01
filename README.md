@@ -103,17 +103,18 @@ requests to it, so they need no running site or browser.
 | `HomeControllerTests` | The dashboard controller passes its data to the view |
 | `IdentityConfigurationTests` | User accounts use the application's database and the expected rules |
 | `MigrationTests` | The migrations are up to date with the entities |
+| `MigrationIntegrationTests` | Customers from before a table change are kept and can still sign in, in a real SQL Server |
 | `ProfileModelTests` | Borrower and investor profiles are mapped to the expected tables |
 | `ProjectBoundaryTests` | Each project only uses the projects it is allowed to |
 | `SmtpEmailSenderTests` | Emails reach a test email server, and failures reveal nothing private |
 | `SignInTests` | People can sign in and out, and a failed sign-in never shows whether an account exists |
 | `EmailConfirmationTests` | A confirmation link works once and only for its own account, and asking for a new one never shows whether an account exists |
 | `PasswordResetTests` | A reset link replaces the password once and only for its own account, and asking for one never shows whether an account exists |
-| `RegistrationTests` | The registration page checks its input, refuses Admin, and never shows whether an account exists |
+| `RegistrationTests` | The registration page checks its input, requires a first and last name, refuses Admin, and never shows whether an account exists |
 | `RegistrationIntegrationTests` | Registration saves the user, role and profile together in a real SQL Server, or nothing, and a forgotten password can be replaced |
 | `RoleSeederTests` | Missing roles are created once, and a failure is reported |
 
-The four integration test classes create a temporary database and delete it afterwards. They never use your own.
+The five integration test classes create temporary databases and delete them afterwards. They never use your own.
 See [Integration tests](Docs/IntegrationTests.md).
 
 To run one class:

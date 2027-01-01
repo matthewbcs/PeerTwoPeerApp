@@ -29,7 +29,8 @@ A user's ID is a string, stored as `nvarchar(450)`. Code in `LoanSource.Domain` 
 
 ## Creating an account
 
-The registration page is `/Account/Register`. It asks for an account type, an email address and a password.
+The registration page is `/Account/Register`. It asks for an account type, a first and last name,
+an email address and a password.
 
 - `AccountRegistration` saves the user, one role and the matching profile in one transaction. If any step fails,
   nothing is saved.
@@ -123,9 +124,13 @@ health checks.
 ## Profiles
 
 An account is a borrower or an investor. `BorrowerProfile` or `InvestorProfile` records which, in its own
-table. For now a profile holds only the user's ID and when it was created and last changed. Onboarding
-adds the rest.
+table. For now a profile holds the customer's first and last name, the user's ID, and when it was created and last
+changed. Onboarding adds the rest.
 
+- `FirstName` and `LastName` are the customer's real name. They are private: never show them to another customer, put
+  them in a log, or use them as an investor's display name. That needs a field of its own.
+- Registration requires both names. They are null for accounts created before it did, so code that reads them has to
+  handle that. Those accounts work as before.
 - The user's ID is the profile's primary key, so a user cannot have two profiles of the same type.
 - The database does not stop a user from having one profile of each type. Registration creates only one.
 - An account cannot be deleted while it has a profile. Delete the profile first.

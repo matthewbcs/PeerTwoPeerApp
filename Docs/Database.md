@@ -5,7 +5,9 @@ A migration is a C# file, generated from the entities, that changes the database
 next. The migrations are in `src/LoanSource.Infrastructure/Persistence/Migrations`.
 
 `InitialCreate` creates the ASP.NET Core Identity tables, whose names start with `AspNet`, and
-`BorrowerProfiles` and `InvestorProfiles`. The lending tables are added with the features that need them.
+`BorrowerProfiles` and `InvestorProfiles`. `AddCustomerNames` adds the first and last name to both
+profile tables, empty for the customers that are already there. The lending tables are added with the features that
+need them.
 
 Do not run `LoanSource_SQL_Server_Schema.sql` against this database. It is the design to follow when adding
 tables, and it fails because it creates the profile tables again.

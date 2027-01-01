@@ -84,7 +84,7 @@ public class AccountController(
         }
 
         var result = await registration.RegisterAsync(
-            model.AccountType!.Value, model.Email, model.Password, cancellationToken);
+            model.AccountType!.Value, model.Email, model.Password, model.FirstName, model.LastName, cancellationToken);
 
         switch (result.Status)
         {

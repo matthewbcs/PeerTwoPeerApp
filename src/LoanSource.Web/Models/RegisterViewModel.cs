@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using LoanSource.Application.Accounts;
+using LoanSource.Domain.Profiles;
 
 namespace LoanSource.Web.Models;
 
@@ -9,6 +10,16 @@ public class RegisterViewModel
     [Display(Name = "Account type")]
     [Required(ErrorMessage = "Choose whether you want to borrow or invest.")]
     public AccountType? AccountType { get; set; }
+
+    [Display(Name = "First name")]
+    [Required(ErrorMessage = "Enter your first name.")]
+    [StringLength(PersonName.MaxLength, ErrorMessage = "Enter a first name with at most {1} characters.")]
+    public string FirstName { get; set; } = "";
+
+    [Display(Name = "Last name")]
+    [Required(ErrorMessage = "Enter your last name.")]
+    [StringLength(PersonName.MaxLength, ErrorMessage = "Enter a last name with at most {1} characters.")]
+    public string LastName { get; set; } = "";
 
     // The database keeps up to 256 characters.
     [Display(Name = "Email address")]

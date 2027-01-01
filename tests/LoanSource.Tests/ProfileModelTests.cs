@@ -18,13 +18,14 @@ public sealed class ProfileModelTests : IDisposable
     [Theory]
     [InlineData(typeof(BorrowerProfile), "BorrowerProfiles")]
     [InlineData(typeof(InvestorProfile), "InvestorProfiles")]
-    public void Table_HasOnlyTheFoundationalColumns(Type profile, string table)
+    public void Table_HasOnlyTheExpectedColumns(Type profile, string table)
     {
         var entity = EntityFor(profile);
 
         Assert.Equal(table, entity.GetTableName());
         Assert.Equal(
-            ["CreatedAtUtc datetime2(3)", "UpdatedAtUtc datetime2(3) null", "UserId nvarchar(450)"],
+            ["CreatedAtUtc datetime2(3)", "FirstName nvarchar(100) null", "LastName nvarchar(100) null",
+                "UpdatedAtUtc datetime2(3) null", "UserId nvarchar(450)"],
             entity.GetProperties()
                 .Select(column => $"{column.Name} {column.GetColumnType()}{(column.IsNullable ? " null" : "")}")
                 .Order());

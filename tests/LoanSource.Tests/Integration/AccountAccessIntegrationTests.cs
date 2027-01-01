@@ -57,6 +57,11 @@ public class AccountAccessIntegrationTests(TestDatabase database)
             if (allowed.Contains(page))
             {
                 Assert.Equal((page, HttpStatusCode.OK), (page, response.StatusCode));
+
+                // Real names are private. Every customer that the tests register has these.
+                var html = await response.Content.ReadAsStringAsync();
+                Assert.DoesNotContain(SignInBrowser.FirstName, html);
+                Assert.DoesNotContain(SignInBrowser.LastName, html);
             }
             else
             {

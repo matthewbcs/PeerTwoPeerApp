@@ -25,6 +25,18 @@
     </fieldset>
 
     <div class="field">
+        <label asp-for="FirstName"></label>
+        <input asp-for="FirstName" autocomplete="given-name" aria-invalid="@Invalid("FirstName")" aria-describedby="first-name-error" />
+        <span class="field__error" id="first-name-error" asp-validation-for="FirstName"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="LastName"></label>
+        <input asp-for="LastName" autocomplete="family-name" aria-invalid="@Invalid("LastName")" aria-describedby="last-name-error" />
+        <span class="field__error" id="last-name-error" asp-validation-for="LastName"></span>
+    </div>
+
+    <div class="field">
         <label asp-for="Email"></label>
         <input asp-for="Email" autocomplete="username" aria-invalid="@Invalid("Email")" aria-describedby="email-error" />
         <span class="field__error" id="email-error" asp-validation-for="Email"></span>
